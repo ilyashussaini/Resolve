@@ -1,10 +1,14 @@
+from datetime import datetime, timedelta, timezone
 import os
 from unittest import TestCase
 from unittest.mock import MagicMock, patch
 
 import stripe
 
-from resolve.stripe_gateway import StripeGateway, StripeUnavailable
+from resolve.stripe_gateway import RefundDeadlineExpired, StripeGateway, StripeUnavailable
+
+
+DEADLINE = datetime(2030, 1, 2, tzinfo=timezone.utc)
 
 
 def resource(fields):
@@ -20,7 +24,8 @@ def page(*items):
 class StripeGatewayTests(TestCase):
     def setUp(self):
         self.enterContext(patch.dict(os.environ, {"STRIPE_SECRET_KEY": "sk_test_" + "fixture"}))
-        self.client = self.enterContext(patch("resolve.stripe_gateway.stripe.StripeClient")).return_value.v1
+        self.client_factory = self.enterContext(patch("resolve.stripe_gateway.stripe.StripeClient"))
+        self.client = self.client_factory.return_value.v1
         self.gateway = StripeGateway()
         self.order = {"order_id": "ORD-20001", "stripe_intents": ["pi_first"]}
         meta = {"resolve_order_id": "ORD-20001", "resolve_obligation_id": "checkout-one"}
@@ -70,9 +75,9 @@ class StripeGatewayTests(TestCase):
         self.assertEqual(rows[1]["charge_id"], "ch_first")
         proposal = {"target": "ch_first", "amount": 100, "currency": "USD",
                     "obligation_id": "checkout-one", "payment_identity": "pi_first"}
-        self.assertEqual(self.gateway.refund("ORD-20001", proposal, "key"), "re_first")
+        self.assertEqual(self.gateway.refund("ORD-20001", proposal, "key", datetime.min.replace(tzinfo=timezone.utc)), "re_first")
         with self.assertRaises(StripeUnavailable):
-            self.gateway.refund("ORD-20001", proposal, "different")
+            self.gateway.refund("ORD-20001", proposal, "different", DEADLINE)
         self.client.refunds.create.assert_not_called()
 
     def test_refund_uses_persisted_key_and_approved_amount(self):
@@ -80,12 +85,34 @@ class StripeGatewayTests(TestCase):
         refund = {"id": "re_new", "charge": "ch_first", "amount": 100, "currency": "usd",
                   "metadata": {"resolve_key": "key"}}
         self.client.refunds.create.return_value = resource(refund)
+        clock = self.enterContext(patch("resolve.stripe_gateway.datetime", wraps=datetime))
+        clock.now.return_value = DEADLINE - timedelta(microseconds=1)
         self.assertEqual(self.gateway.refund("ORD-20001", {"target": "ch_first", "amount": 100,
                                                           "currency": "USD", "payment_identity": "pi_first",
-                                                          "obligation_id": "checkout-one"}, "key"), "re_new")
+                                                          "obligation_id": "checkout-one"}, "key", DEADLINE), "re_new")
+        self.assertEqual(self.client_factory.call_args.kwargs["max_network_retries"], 0)
+        self.client.refunds.create.assert_called_once()
         args = self.client.refunds.create.call_args
         self.assertEqual(args.kwargs["options"]["idempotency_key"], "key")
         self.assertEqual(args.kwargs["params"]["charge"], "ch_first")
+
+    def test_expiry_during_final_refund_lookup_blocks_submission(self):
+        self.client.charges.retrieve.return_value = resource(self.charge)
+        proposal = {"target": "ch_first", "amount": 100, "currency": "USD",
+                    "obligation_id": "checkout-one", "payment_identity": "pi_first"}
+        with patch("resolve.stripe_gateway.datetime", wraps=datetime) as clock:
+            for finish in (DEADLINE, DEADLINE + timedelta(hours=1, seconds=1)):
+                with self.subTest(finish=finish):
+                    clock.now.return_value = DEADLINE - timedelta(minutes=1)
+
+                    def last_read(params):
+                        clock.now.return_value = finish
+                        return page()
+
+                    self.client.refunds.list.side_effect = last_read
+                    with self.assertRaises(RefundDeadlineExpired):
+                        self.gateway.refund("ORD-20001", proposal, "key", DEADLINE)
+                    self.client.refunds.create.assert_not_called()
 
     def test_provider_error_does_not_escape(self):
         self.client.payment_intents.retrieve.side_effect = stripe.APIConnectionError("private-message")
@@ -97,7 +124,7 @@ class StripeGatewayTests(TestCase):
         self.client.charges.retrieve.return_value = resource(self.charge)
         with self.assertRaises(StripeUnavailable):
             self.gateway.refund("ORD-20001", {"target": "ch_first", "amount": 100, "currency": "USD",
-                                             "payment_identity": "pi_first", "obligation_id": "old-checkout"}, "key")
+                                             "payment_identity": "pi_first", "obligation_id": "old-checkout"}, "key", DEADLINE)
         self.client.refunds.create.assert_not_called()
 
     def test_demo_create_uses_dashboard_payment_methods_and_versioned_keys(self):

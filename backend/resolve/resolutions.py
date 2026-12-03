@@ -7,7 +7,7 @@ from fastapi import HTTPException
 from psycopg.types.json import Jsonb
 
 from .sources import insert_record
-from .stripe_gateway import StripeUnavailable
+from .stripe_gateway import RefundDeadlineExpired, StripeUnavailable
 
 
 def demo_login():
@@ -60,9 +60,13 @@ def investigate_outcome(db, audit, reason):
     return True
 
 
+def retry_deadline(audit):
+    return datetime.fromisoformat(audit["at"]) + timedelta(hours=23)
+
+
 def reconcile_receipt(db, audit, rows):
     proposal = audit["finding"]["proposal"]
-    expired = datetime.now(timezone.utc) - datetime.fromisoformat(audit["at"]) >= timedelta(hours=23)
+    expired = datetime.now(timezone.utc) >= retry_deadline(audit)
     matches = [r for r in rows if r["kind"] == "refund" and
                (r.get("resolve_key") == audit["idempotency_key"] or r["payment_id"] == audit["receipt"])]
     if not matches:
@@ -151,9 +155,13 @@ def settle(database, gateway, order_id, proposal_id, build_case, *, actor=None, 
                     db.commit()
                     # Reacquire the order lock and revalidate after making the attempt marker durable.
                     continue
-                audit["receipt"] = gateway.refund(order_id, audit["finding"]["proposal"], audit["idempotency_key"])
+                audit["receipt"] = gateway.refund(
+                    order_id, audit["finding"]["proposal"], audit["idempotency_key"], retry_deadline(audit)
+                )
                 store_audit(db, audit)
                 reconcile_receipt(db, audit, sync_payments(db, order, gateway))
+            except RefundDeadlineExpired:
+                investigate_outcome(db, audit, "The safe retry window expired before submission.")
             except StripeUnavailable:
                 # A timeout can follow a committed refund. Preserve the reservation and original key.
                 pass

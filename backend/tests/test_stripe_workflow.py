@@ -14,7 +14,7 @@ from psycopg.types.json import Jsonb
 
 from resolve.fixtures import RECORDS
 from resolve.resolutions import store_audit
-from resolve.stripe_gateway import StripeUnavailable
+from resolve.stripe_gateway import RefundDeadlineExpired, StripeUnavailable
 from test_api import WorkflowDatabase
 
 
@@ -30,7 +30,7 @@ class SandboxDouble:
             raise StripeUnavailable()
         return deepcopy(self.rows)
 
-    def refund(self, order_id, proposal, key):
+    def refund(self, order_id, proposal, key, deadline):
         self.keys.append(key)
         if self.failure == "before":
             raise StripeUnavailable()
@@ -172,6 +172,16 @@ class StripeReviewTests(WorkflowDatabase):
         for _ in range(2):
             self.assertEqual(self.client.post(self.url + "/reconcile").json()["outcome"], "stripe_refunded")
         self.assertEqual(self.provider.keys, [result["idempotency_key"]] * 2)
+
+    def test_deadline_reached_at_gateway_reserves_original_request(self):
+        self.provider.failure = "before"
+        original = self.approve().json()
+        with patch.object(self.provider, "refund", side_effect=RefundDeadlineExpired) as submit:
+            audit = self.client.post(self.url + "/reconcile").json()
+        self.assertEqual(submit.call_args.args[-1], datetime.fromisoformat(original["at"]) + timedelta(hours=23))
+        self.assertEqual(audit["outcome"], "operator_investigation")
+        self.assertEqual(audit["idempotency_key"], original["idempotency_key"])
+        self.assertEqual(audit["at"], original["at"])
 
     def test_expired_ambiguous_key_is_observation_only(self):
         self.provider.failure = "before"
