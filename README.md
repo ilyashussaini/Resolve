@@ -1,6 +1,6 @@
 # Resolve
 
-Resolve is a local investigation workspace for support and operations teams. Enter an order ID to reconcile payments, orders, inventory, and carrier records, then review the proposed resolution against its evidence. The app uses synthetic records and simulated integrations.
+Resolve is a local investigation workspace for support and operations teams. Enter an order ID to reconcile payments, orders, inventory, and carrier records, then review the proposed resolution against its evidence. The default demo uses synthetic integrations. A second workflow retrieves genuine Stripe sandbox payments and reconciles a human-approved test refund.
 
 ## Run locally
 
@@ -12,7 +12,11 @@ docker compose up -d --build --wait
 
 Open [the workspace](http://127.0.0.1:8000/) or [the API docs](http://127.0.0.1:8000/docs). The database is seeded on its first launch. Reviews survive app restarts. `docker compose down` stops the app and preserves the database volume. Set `RESOLVE_PORT` before startup to use a different local port.
 
-## Demo cases
+## Stripe test mode
+
+Configure the server-side test key, webhook signing secret and reviewer credentials using local masked prompts. Then seed two sandbox payments for one checkout and follow the refund through its provider receipt. [Setup and walkthrough](docs/stripe-test-mode.md)
+
+## Simulated demo cases
 
 | Order | What to verify | Resolution |
 | --- | --- | --- |
@@ -22,7 +26,7 @@ Open [the workspace](http://127.0.0.1:8000/) or [the API docs](http://127.0.0.1:
 | `ORD-10485` | Sam Rivera has a failed attempt followed by one completed charge, with matching shipment status. | Healthy control. |
 | `ORD-10486` | Riley Brooks has two completed charges and a completed refund that reconciles the order balance. | Healthy control. |
 
-Open a timeline event or a finding's **Supporting records** to inspect the original source payload. Review actions require a name and a reason. The **Audit trail** records the decision, the exact evidence at review time, and any simulated receipt.
+Open a timeline event or a finding's **Supporting records** to inspect its source evidence. Reviews require a server-authenticated reviewer and a reason. The local simulated demo prefills its public demo login. The **Audit trail** records the decision, the exact evidence at review time, and any simulated receipt.
 
 ![Duplicate charge investigation](docs/screenshots/investigation.png)
 
@@ -30,12 +34,12 @@ Open a timeline event or a finding's **Supporting records** to inspect the origi
 
 ## How it works
 
-1. FastAPI loads an order's independent source records from PostgreSQL in one consistent read snapshot. The four simulated APIs expose those same records individually, for example [payments for ORD-10482](http://127.0.0.1:8000/api/simulated/payments?order_id=ORD-10482). Replace `payments` with `orders`, `inventory`, or `shipping` to query those sources.
+1. FastAPI loads an order's independent source records from PostgreSQL under an order lock for a case review. The queue reads a consistent snapshot of the last synchronized records. The four simulated APIs expose those same records individually, for example [payments for ORD-10482](http://127.0.0.1:8000/api/simulated/payments?order_id=ORD-10482). Replace `payments` with `orders`, `inventory`, or `shipping` to query those sources.
 2. The engine matches exact order IDs and checks carrier tracking references against the order. It normalizes payment states and timestamps, then sorts events by UTC time and stable record references. Captured funds and completed, charge-linked refunds are reconciled in integer cents. A failed or pending payment contributes zero to the captured amount.
-3. Rules produce findings, certainty, supporting source references, and proposals. A duplicate is eligible for automatic resolution only when two full-order captures have a clear ordering and no refund is pending or settled. A paid order missing a pick or shipment passes a 24-hour check. Conflicting delivery claims remain uncertain.
+3. Rules produce findings, certainty, supporting source references, and proposals. A duplicate is eligible for automatic resolution only when distinct payment identities settled the same checkout obligation in full, have reliable and distinct capture times, and no refund is pending or settled. A paid order missing a pick or shipment passes a 24-hour check. Conflicting delivery claims remain uncertain.
 4. The server derives proposal IDs from the relevant source evidence. It locks the order row, rebuilds the case, and checks the proposal again before committing a decision. Approving a duplicate inserts a refund in the simulated payments source in the same transaction as the audit entry. Repeating the same decision returns the original receipt. A stale proposal or opposing decision returns HTTP 409.
 
-`backend/resolve/engine.py` contains the rules. `sources.py` defines the payment normalization boundary and the simulated refund writer. A future Stripe test-mode adapter can map Stripe's charge and refund data to the same payment model. Remote execution will require a durable retry and reconciliation design across the PostgreSQL and provider transaction boundary.
+`backend/resolve/engine.py` contains the rules. `sources.py` defines the payment normalization boundary and the simulated refund writer. The Stripe gateway fetches each registered PaymentIntent, paginates charges and refunds, and stores allowlisted evidence. External approvals and request keys commit before submission. Signed events and authenticated retries reconcile pending outcomes.
 
 ## Run the checks
 
@@ -43,7 +47,7 @@ Open a timeline event or a finding's **Supporting records** to inspect the origi
 docker compose run --build --rm -T test
 ```
 
-The backend suite uses a temporary PostgreSQL schema per API test. For browser tests, use a fresh Compose project so tests can approve and reject decisions against fresh fixture data. Node.js 22 and npm are required for the Playwright runner.
+The backend suite uses a temporary PostgreSQL schema per API test. For browser tests, use a fresh Compose project so tests can approve and reject decisions against fresh fixture data. Node.js 22 and npm are required for the Playwright runner. Run the suite in a clean shell with the four Stripe/reviewer variables unset. The tests use generated credentials, real PostgreSQL, and controlled provider responses.
 
 PowerShell:
 
@@ -72,6 +76,4 @@ Use a new project name with a free port for another fresh browser run. GitHub Ac
 
 ## Limits and next steps
 
-This is a local, single-reviewer demo. The reviewer name is self-reported. The simulated endpoints share one process and database, and the queue recomputes findings for a small set of orders. The rules support single-currency orders and one tracking reference per order. Fulfillment and delivery approvals record follow-up decisions for a human operator.
-
-Next, connect Stripe in test mode and exercise provider retries and reconciliation. Add authenticated reviewer identities before sharing the workspace, then add integration health and source freshness to help reviewers distinguish missing records from delayed data.
+This loopback demo has one configured reviewer, one tracking reference per order, and a small queue. The integration supports registered Stripe test payments. Fulfillment and delivery actions remain manual follow-ups. A production deployment would need managed reviewer identities, TLS and operational monitoring for unresolved provider outcomes.

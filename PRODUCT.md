@@ -25,5 +25,5 @@ The editorial statement dossier emphasized the case narrative. The source compar
 - Seed a duplicate charge, a paid order missing fulfillment, conflicting shipment statuses, and two healthy orders.
 - Query independent synthetic records for orders, payments, inventory, and shipping. Correlate by exact identifiers and sort timestamped evidence in UTC.
 - Show confirmed discrepancies separately from uncertain evidence. Reconcile money in integer cents and account for payment and refund statuses.
-- Let a reviewer approve or reject an evidence-backed proposal. Execute only a simulated duplicate-charge refund. Persist the decision, evidence references, and execution receipt together. The other two proposals record a manual follow-up.
+- Authenticate the reviewer before accepting a decision. Simulated refunds commit with their audit. Stripe test refunds require a durable human approval, a fresh provider check, and a reconciled receipt. Show pending outcomes and offer refresh when the evidence changes. Fulfillment and delivery proposals record manual follow-up.
 - Verify the seed scenarios, negative controls, and review through automated backend and browser checks against PostgreSQL.

@@ -8,6 +8,10 @@ anyio==4.16.0
     # via
     #   fastapi
     #   starlette
+certifi==2026.11.20
+    # via requests
+charset-normalizer==3.5.3
+    # via requests
 click==8.5.1
     # via uvicorn
 fastapi==0.165.0
@@ -15,7 +19,9 @@ fastapi==0.165.0
 h11==0.16.0
     # via uvicorn
 idna==3.20
-    # via anyio
+    # via
+    #   anyio
+    #   requests
 opentelemetry-api==1.45.3
     # via fastapi
 psycopg==3.3.9
@@ -26,8 +32,12 @@ pydantic==2.14.4
     # via fastapi
 pydantic-core==2.50.5
     # via pydantic
+requests==2.34.2
+    # via stripe
 starlette==1.10.0
     # via fastapi
+stripe==17.1.0
+    # via -r backend/requirements.in
 typing-extensions==4.16.0
     # via
     #   anyio
@@ -35,6 +45,7 @@ typing-extensions==4.16.0
     #   opentelemetry-api
     #   pydantic
     #   pydantic-core
+    #   stripe
     #   typing-inspection
 typing-inspection==0.4.5
     # via
@@ -42,5 +53,7 @@ typing-inspection==0.4.5
     #   pydantic
 tzdata==2026.6 ; sys_platform == 'win32'
     # via psycopg
+urllib3==2.8.0
+    # via requests
 uvicorn==0.55.0
     # via -r backend/requirements.in

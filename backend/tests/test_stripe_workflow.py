@@ -1,0 +1,152 @@
+from concurrent.futures import ThreadPoolExecutor
+from copy import deepcopy
+from datetime import datetime, timedelta, timezone
+import hashlib
+import hmac
+import json
+import os
+import time
+from unittest.mock import patch
+from uuid import uuid4
+
+from psycopg import connect
+from psycopg.types.json import Jsonb
+
+from resolve.fixtures import RECORDS
+from resolve.stripe_gateway import StripeUnavailable
+from test_api import WorkflowDatabase
+
+
+class SandboxDouble:
+    """Models ambiguous writes independently of Resolve's database."""
+    def __init__(self):
+        self.rows = [{**r, "provider": "stripe_test"} for r in RECORDS["payments"] if r["order_id"] == "ORD-10482"]
+        self.keys = []
+        self.failure = None
+
+    def records(self, order):
+        if self.failure == "read":
+            raise StripeUnavailable()
+        return deepcopy(self.rows)
+
+    def refund(self, order_id, proposal, key):
+        self.keys.append(key)
+        if self.failure == "before":
+            raise StripeUnavailable()
+        if not any(r.get("resolve_key") == key for r in self.rows):
+            self.rows.append({"payment_id": "re_test_receipt", "order_id": order_id, "provider": "stripe_test",
+                              "kind": "refund", "state": "succeeded", "charge_id": proposal["target"],
+                              "value_minor": proposal["amount"], "currency_code": "usd",
+                              "resolve_key": key, "updated_at": datetime.now(timezone.utc).isoformat()})
+        if self.failure == "after":
+            raise StripeUnavailable()
+        return "re_test_receipt"
+
+
+class StripeReviewTests(WorkflowDatabase):
+    order = "ORD-10482"
+    approval = {"decision": "approve", "reason": "Verified two captures of the same checkout."}
+
+    def setUp(self):
+        self.provider = SandboxDouble()
+        super().setUp()
+        self.password = uuid4().hex
+        self.secret = uuid4().hex
+        self.enterContext(patch.dict(os.environ, RESOLVE_REVIEWER="reviewer",
+                                    RESOLVE_REVIEWER_PASSWORD=self.password, STRIPE_WEBHOOK_SECRET=self.secret))
+        self.client.auth = ("reviewer", self.password)
+        with connect(self.test_url) as db:
+            db.execute("""UPDATE source_record SET payload=payload || %s
+                       WHERE source='orders' AND order_id=%s""",
+                       (Jsonb({"payment_source": "stripe_test", "stripe_intents": ["pi_registered"]}), self.order))
+        self.url = self.review_url(self.order)
+
+    def approve(self):
+        return self.client.put(self.url, json=self.approval)
+
+    def test_authenticated_concurrent_approvals_have_one_external_effect(self):
+        self.client.auth = ("demo", "demo")
+        self.assertEqual(self.approve().status_code, 401)
+        self.client.auth = ("reviewer", self.password)
+        self.assertEqual(self.client.put(self.url, json={**self.approval, "actor": "invented"}).status_code, 422)
+        self.assertEqual(self.provider.keys, [])
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            results = list(pool.map(lambda _: self.approve(), range(4)))
+        self.assertTrue(all(r.status_code == 200 for r in results))
+        [audit] = self.case(self.order)["audit"]
+        self.assertEqual((audit["actor"], audit["outcome"], audit["receipt"]),
+                         ("reviewer", "stripe_refunded", "re_test_receipt"))
+        self.assertEqual(self.provider.keys, [audit["idempotency_key"]])
+        self.assertEqual(self.client.get("/api/simulated/payments", params={"order_id": self.order}).json()["records"], [])
+
+    def test_verified_late_failure_updates_audit_without_another_refund(self):
+        self.assertEqual(self.approve().json()["outcome"], "stripe_refunded")
+        self.provider.rows[-1]["state"] = "failed"
+        self.assertEqual(self.webhook("evt_failed", 300).status_code, 200)
+        case = self.case(self.order)
+        self.assertEqual(case["audit"][0]["outcome"], "provider_failed")
+        self.assertEqual(case["totals"]["excess"], 12900)
+        self.assertEqual(len(self.provider.keys), 1)
+
+    def test_mismatched_receipt_never_completes_or_resubmits(self):
+        self.provider.failure = "after"
+        self.assertEqual(self.approve().json()["outcome"], "pending")
+        self.provider.rows[-1]["charge_id"] = "different-charge"
+        self.provider.failure = None
+        self.assertEqual(self.client.post(self.url + "/reconcile").json()["outcome"], "pending")
+        self.assertEqual(len(self.provider.keys), 1)
+
+    def test_provider_read_failure_and_changed_target_block_approval(self):
+        self.provider.failure = "read"
+        self.assertEqual(self.approve().status_code, 503)
+        self.provider.failure = None
+        self.provider.rows[1]["obligation_id"] = "separate-checkout"
+        self.assertEqual(self.approve().status_code, 409)
+        self.assertFalse(self.case(self.order)["audit"])
+        self.assertFalse(self.provider.keys)
+
+    def test_timeout_before_receipt_retries_same_key(self):
+        self.provider.failure = "before"
+        result = self.approve().json()
+        self.assertEqual(result["outcome"], "pending")
+        self.provider.failure = None
+        for _ in range(2):
+            self.assertEqual(self.client.post(self.url + "/reconcile").json()["outcome"], "stripe_refunded")
+        self.assertEqual(self.provider.keys, [result["idempotency_key"]] * 2)
+
+    def test_expired_ambiguous_key_is_observation_only(self):
+        self.provider.failure = "before"
+        self.assertEqual(self.approve().json()["outcome"], "pending")
+        old = (datetime.now(timezone.utc) - timedelta(days=2)).isoformat()
+        with connect(self.test_url) as db:
+            db.execute("UPDATE case_review SET payload=payload || %s", (Jsonb({"at": old}),))
+        self.provider.failure = None
+        self.assertEqual(self.client.post(self.url + "/reconcile").json()["outcome"], "pending")
+        self.assertEqual(len(self.provider.keys), 1)
+
+    def webhook(self, event_id, created, valid=True, live=False):
+        event = {"id": event_id, "object": "event", "type": "refund.updated", "created": created, "livemode": live,
+                 "data": {"object": {"id": "re_test_receipt", "object": "refund",
+                                     "payment_intent": "pi_registered", "status": "pending"}}}
+        body = json.dumps(event).encode()
+        stamp = str(int(time.time()))
+        digest = hmac.new((self.secret if valid else "wrong").encode(), stamp.encode() + b"." + body,
+                          hashlib.sha256).hexdigest()
+        return self.client.post("/api/stripe/webhook", content=body,
+                                headers={"Stripe-Signature": f"t={stamp},v1={digest}"})
+
+    def test_signed_duplicate_and_out_of_order_events_recover_lost_response(self):
+        self.provider.failure = "after"
+        self.assertEqual(self.approve().json()["outcome"], "pending")
+        self.assertEqual(self.webhook("evt_new", 200, valid=False).status_code, 400)
+        self.assertEqual(self.webhook("evt_live", 200, live=True).status_code, 400)
+        self.provider.failure = "read"
+        self.assertEqual(self.webhook("evt_new", 200).status_code, 503)
+        self.provider.failure = None
+        for event_id, created in (("evt_new", 200), ("evt_new", 200), ("evt_old", 100)):
+            result = self.webhook(event_id, created)
+            self.assertEqual(result.status_code, 200, result.text)
+        with connect(self.test_url) as db:
+            self.assertEqual(db.execute("SELECT count(*) FROM stripe_webhook").fetchone()[0], 2)
+            self.assertEqual(db.execute("SELECT payload->>'outcome' FROM case_review").fetchone()[0], "stripe_refunded")
+        self.assertEqual(len(self.provider.keys), 1)

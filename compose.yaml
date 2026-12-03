@@ -18,6 +18,10 @@ services:
       target: backend
     environment:
       DATABASE_URL: postgresql://resolve:resolve-demo@db/resolve
+      STRIPE_SECRET_KEY: "${STRIPE_SECRET_KEY:-}"
+      STRIPE_WEBHOOK_SECRET: "${STRIPE_WEBHOOK_SECRET:-}"
+      RESOLVE_REVIEWER: "${RESOLVE_REVIEWER:-}"
+      RESOLVE_REVIEWER_PASSWORD: "${RESOLVE_REVIEWER_PASSWORD:-}"
     ports:
       - "127.0.0.1:${RESOLVE_PORT:-8000}:8000"
     depends_on:

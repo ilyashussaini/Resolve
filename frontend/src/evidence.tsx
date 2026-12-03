@@ -64,9 +64,9 @@ export function SourceRecords({ data, selection }: { data: Case; selection: { re
   }, [selection]);
 
   return <section className="evidence">
-    <div className="section-head"><div><h2>Source records</h2><p>Original payloads from each simulated integration</p></div></div>
+    <div className="section-head"><div><h2>Source records</h2><p>Evidence used to reconstruct this transaction</p></div></div>
     {(Object.keys(sourceNames) as Source[]).map((source) => <section className="source-section" key={source}>
-      <div className="source-title"><SourceIcon source={source} /><h3>{sourceNames[source]}</h3>
+      <div className="source-title"><SourceIcon source={source} /><h3>{sourceNames[source]} · {source === "payments" && data.payment_source === "stripe_test" ? "Stripe test mode" : "Simulated"}</h3>
         <span className="records-count">{data.sources[source].length} records</span></div>
       {data.sources[source].length === 0 && <p className="source-empty">No records returned for this order.</p>}
       {data.sources[source].map((record) => <details key={record.ref}
@@ -78,7 +78,11 @@ export function SourceRecords({ data, selection }: { data: Case; selection: { re
   </section>;
 }
 
-export const outcomeNames = { executed: "Simulated refund executed", recorded: "Approval recorded", rejected: "Proposal rejected" };
+export const outcomeNames = {
+  executed: "Simulated refund executed", recorded: "Approval recorded", rejected: "Proposal rejected",
+  pending: "Awaiting Stripe confirmation", provider_failed: "Stripe test refund failed",
+  stripe_refunded: "Stripe test refund confirmed", stale: "Approved evidence changed",
+};
 
 export function AuditTrail({ audit }: { audit: Audit[] }) {
   return <section className="evidence">

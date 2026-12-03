@@ -35,7 +35,7 @@ export type Review = {
 export type Audit = Review & {
   at: string;
   finding: Finding & { proposal: Proposal };
-  outcome: "executed" | "recorded" | "rejected";
+  outcome: "executed" | "recorded" | "rejected" | "pending" | "provider_failed" | "stripe_refunded" | "stale";
   receipt: string | null;
   evidence_snapshot: Record<string, Record<string, unknown>>;
 };
@@ -49,6 +49,8 @@ export type TimelineEntry = {
   amount: number | null;
 };
 export type Case = Omit<QueueEntry, "summary"> & {
+  payment_source: "simulated" | "stripe_test";
+  demo_login: boolean;
   placed_at: string;
   totals: {
     currency: string;
@@ -64,11 +66,17 @@ export type Case = Omit<QueueEntry, "summary"> & {
   audit: Audit[];
 };
 
+export class RequestError extends Error {
+  constructor(public status: number, message: string) {
+    super(message);
+  }
+}
+
 export async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const response = await fetch(path, options);
   if (!response.ok) {
     const body = await response.json().catch(() => null);
-    throw new Error(typeof body?.detail === "string" ? body.detail : `Request failed (${response.status}).`);
+    throw new RequestError(response.status, typeof body?.detail === "string" ? body.detail : `Request failed (${response.status}).`);
   }
   return response.json();
 }

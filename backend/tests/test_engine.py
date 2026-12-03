@@ -39,6 +39,30 @@ class InvestigationTests(TestCase):
         self.assertEqual(missing["proposal"]["mode"], "manual")
         self.assertEqual(conflict["proposal"]["mode"], "manual")
 
+    def test_updated_at_cannot_reverse_capture_order(self):
+        records = sources("ORD-10482")
+        original = records["payments"][0]
+        original["updated_at"] = "2025-03-15T10:00:00Z"
+        case = investigate(records, AS_OF)
+        self.assertEqual(case["findings"][0]["proposal"]["target"], "PAY-89204")
+        event = next(e for e in case["timeline"] if e["ref"] == "payments:PAY-89201")
+        self.assertEqual(event["at"], "2025-03-12T09:15:00+00:00")
+
+    def test_only_distinct_payments_for_the_same_obligation_are_refundable(self):
+        baseline = sources("ORD-10482")
+        first = baseline["payments"][0]
+        for field, replacement in (
+            ("obligation_id", "another-obligation"), ("obligation_id", None),
+            ("payment_identity", None), ("captured_at", None),
+            ("payment_identity", first["payment_identity"]), ("captured_at", first["captured_at"]),
+        ):
+            with self.subTest(field=field, replacement=replacement):
+                records = deepcopy(baseline)
+                records["payments"][1][field] = replacement
+                [finding] = investigate(records, AS_OF)["findings"]
+                self.assertEqual(finding["certainty"], "uncertain")
+                self.assertIsNone(finding["proposal"])
+
     def test_healthy_controls_with_failed_attempt_and_completed_refund(self):
         for order in ("ORD-10485", "ORD-10486"):
             with self.subTest(order=order):

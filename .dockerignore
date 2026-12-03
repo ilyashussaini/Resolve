@@ -7,3 +7,5 @@
 **/playwright-report
 docs
 .impeccable
+
+**/.env*

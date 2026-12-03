@@ -111,7 +111,7 @@ function App() {
     <header className="app-bar">
       <div className="brand"><span className="brand-mark"></span>Resolve</div>
       <span className="app-context">Transaction investigations</span>
-      <span className="sandbox">Simulated environment</span>
+      <span className="sandbox">{current?.payment_source === "stripe_test" ? "Stripe test payments" : "Sandbox workspace"}</span>
     </header>
     <div className="layout">
       <aside className="queue" aria-label="Investigation queue">
