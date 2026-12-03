@@ -9,6 +9,9 @@ export function SourceIcon({ source }: { source: Source }) {
   return <span className={`source-icon source-${source}`}><Icon size={15} aria-hidden="true" /></span>;
 }
 
+const lanes: Source[] = ["orders", "payments", "inventory", "shipping"];
+const laneX = (source: Source) => 10 + lanes.indexOf(source) * 20;
+
 export function Timeline({ data, openRecord }: { data: Case; openRecord: (ref: string) => void }) {
   const flagged = data.findings.find((finding) => finding.proposal?.mode === "refund")?.proposal;
   const groups = new Map<string, TimelineEntry[]>();
@@ -20,18 +23,25 @@ export function Timeline({ data, openRecord }: { data: Case; openRecord: (ref: s
   }
   return <section aria-labelledby="timeline-heading" className="evidence">
     <div className="section-head">
-      <div><h2 id="timeline-heading">Evidence timeline</h2><p>{data.timeline.length} events from connected records</p></div>
+      <div><h2 id="timeline-heading">Transaction reconstruction</h2><p>{data.timeline.length} events in UTC order</p></div>
       <span className="time-zone">UTC</span>
     </div>
+    <div className="lane-key" aria-label="Source lanes">{lanes.map((source, i) => <span key={source}><b>{i + 1}</b>{sourceNames[source]}</span>)}</div>
     {[...groups].map(([date, events]) => <section className="timeline-group" key={date}>
       <h3>{date}</h3>
       <ol className="events">
-        {events.map((entry) => {
+        {events.map((entry, index) => {
+          const x = laneX(entry.source);
+          const prev = laneX(events[index - 1]?.source ?? entry.source);
           const flag = flagged?.mode === "refund" && entry.ref === `payments:${flagged.target}`;
           return <li key={`${entry.ref}-${entry.at}-${entry.title}`} className={flag ? "flagged-event" : ""}>
             <time className="mono event-time" dateTime={entry.at}>{time(entry.at)}</time>
-            <SourceIcon source={entry.source} />
-            <div className="event-copy"><strong>{entry.title}</strong>
+            <svg className="trace" viewBox="0 0 80 64" preserveAspectRatio="none" aria-hidden="true">
+              {lanes.map(source => <path key={source} d={`M${laneX(source)} 0v64`} stroke="#d6dce4" />)}
+              <path d={`M${prev} 0 V8 L${x} 26 V64`} fill="none" stroke="currentColor" strokeWidth="1.5" />
+              <circle cx={x} cy="32" r="7" fill="currentColor" /><text x={x} y="35" textAnchor="middle" fill="white" fontSize="9">{lanes.indexOf(entry.source)+1}</text>
+            </svg>
+            <div className="event-copy"><strong>{entry.title}{flag && <small className="exception-label">Excess capture</small>}</strong>
               <span>{sourceNames[entry.source]}{entry.detail && ` · ${entry.detail}`}</span>
             </div>
             {entry.amount !== null && <span className="mono event-amount">{money(entry.amount, data.totals.currency)}</span>}

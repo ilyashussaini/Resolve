@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowRight, ChevronRight, FlaskConical, ScanLine, Search } from "lucide-react";
+import { ArrowRight, ChevronRight, Search } from "lucide-react";
 import { createRoot } from "react-dom/client";
 import "@fontsource-variable/inter";
 import { type Case, type QueueEntry, request, statusClass } from "./model";
@@ -22,6 +22,7 @@ function App() {
   const [reload, setReload] = useState(0);
   const navigateToCase = useRef(false);
   const queueRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
   const current = caseState?.order_id === active ? caseState : null;
 
   function selectOrder(orderId: string) {
@@ -83,6 +84,16 @@ function App() {
     `${item.order_id} ${item.buyer} ${item.item} ${item.summary}`.toLowerCase().includes(query.trim().toLowerCase()),
   );
 
+  useEffect(() => {
+    const list = listRef.current;
+    const selected = list?.querySelector('[aria-current="true"]');
+    if (!list || !selected) return;
+    const bounds = list.getBoundingClientRect();
+    const item = selected.getBoundingClientRect();
+    if (item.right > bounds.right) list.scrollLeft += item.right - bounds.right;
+    else if (item.left < bounds.left) list.scrollLeft += item.left - bounds.left;
+  }, [active, queue, query, attentionOnly]);
+
   function submitSearch(event: FormEvent) {
     event.preventDefault();
     const exact = query.trim().toUpperCase();
@@ -98,9 +109,9 @@ function App() {
   return <>
     <a className="skip-link" href="#case-sheet">Skip to case</a>
     <header className="app-bar">
-      <div className="brand"><span className="brand-mark"><ScanLine size={21} aria-hidden="true" /></span>Resolve</div>
-      <span className="app-context">Operations workspace</span>
-      <span className="sandbox"><FlaskConical size={14} aria-hidden="true" /> Simulation</span>
+      <div className="brand"><span className="brand-mark"></span>Resolve</div>
+      <span className="app-context">Transaction investigations</span>
+      <span className="sandbox">Simulated environment</span>
     </header>
     <div className="layout">
       <aside className="queue" aria-label="Investigation queue">
@@ -122,7 +133,7 @@ function App() {
         {loadingQueue && <p className="queue-state" role="status">Loading investigations…</p>}
         {queueError && <div className="queue-state" role="alert">{queueError} <button className="text-button" onClick={refresh}>Retry</button></div>}
         {!loadingQueue && !queueError && !visible.length && <p className="queue-state" role="status">No matching orders.</p>}
-        <ul className="queue-list">
+        <ul className="queue-list" ref={listRef}>
           {visible.map((item) => <li key={item.order_id}>
             <button className="queue-item" aria-current={active === item.order_id ? "true" : undefined}
               onClick={() => selectOrder(item.order_id)}>
@@ -132,7 +143,7 @@ function App() {
             </button>
           </li>)}
         </ul>
-        <div className="queue-footer"><span className="connection-dot" /> Synthetic records only</div>
+        <div className="queue-footer"><span className="connection-dot" /> Synthetic records</div>
       </aside>
       <main id="case-sheet" className="case-sheet" tabIndex={-1}>
         {caseError ? <div className="page-state" role="alert"><h1>Case unavailable</h1><p>{caseError}</p>

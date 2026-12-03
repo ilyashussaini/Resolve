@@ -100,6 +100,7 @@ test("renders the complete case and source navigation on a phone viewport", asyn
   await expect(page.getByText("Refund completed", { exact: true })).toBeVisible();
   const widths = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
   expect(widths[0]).toBeLessThanOrEqual(widths[1]);
+  await expect(page.getByRole("button", { name: /ORD-10486.*Riley Brooks/ })).toBeInViewport({ ratio: 0.99 });
   await capture(page, "mobile");
   await page.getByRole("button", { name: "Inspect Refund completed from Payments" }).click();
   await expect(page.locator("details[open]").filter({ hasText: "REF-491" })).toBeVisible();

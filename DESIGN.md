@@ -1,156 +1,139 @@
 ---
 name: Resolve
-description: An evidence ledger for order investigations.
+description: A transaction tape for reconstructing order evidence.
 colors:
-  green: "#225844"
-  green-dark: "#174434"
-  mint: "#deeee3"
-  amber: "#794810"
-  amber-paper: "#f8ecda"
-  blue: "#2f5365"
-  blue-paper: "#e9f0f4"
-  ink: "#1b2822"
-  muted: "#52615a"
-  line: "#dce3dc"
-  paper: "#fdfdfb"
-  sidebar: "#f1f4ef"
-  app-bar: "#14271f"
-  review-panel: "#f7f9f5"
-  search-field: "#fbfcf9"
-  white: "#fff"
+  navy: "#172943"
+  blue: "#234fa0"
+  blue-deep: "#1c3d76"
+  focus: "#3469be"
+  selection: "#e4ecfb"
+  rust: "#a33b17"
+  orange: "#ff9a6d"
+  brand-rust: "#bc5028"
+  flagged-row: "#fff1e9"
+  paper: "#ffffff"
+  line: "#d6dce4"
+  muted: "#536071"
+  rail: "#f3f5f8"
 typography:
   headline:
-    fontFamily: '"Inter Variable", Inter, system-ui, sans-serif'
-    fontSize: "clamp(33px, 3.5vw, 51px)"
-    fontWeight: 690
-    lineHeight: 1
-    letterSpacing: "-.04em"
-  title:
-    fontFamily: '"Inter Variable", Inter, system-ui, sans-serif'
-    fontSize: "21px"
-    fontWeight: 680
-    lineHeight: 1.25
+    fontFamily: "Georgia, serif"
+    fontSize: "clamp(31px, 3.3vw, 50px)"
+    fontWeight: 400
+    lineHeight: 1.1
     letterSpacing: "-.033em"
   body:
     fontFamily: '"Inter Variable", Inter, system-ui, sans-serif'
     fontSize: "12px"
     lineHeight: 1.5
-  label:
-    fontFamily: '"Inter Variable", Inter, system-ui, sans-serif'
-    fontSize: "11px"
-    fontWeight: 650
   record:
     fontFamily: 'ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace'
     fontSize: "11px"
 rounded:
-  counter: "4px"
-  control: "5px"
-  panel: "6px"
-  dialog: "12px"
+  action: "2px"
+  dialog: "3px"
+  field: "6px"
 spacing:
-  counter: "4px"
+  page-gutter: "4vw"
   inline: "8px"
-  row: "12px"
-  section: "15px"
+  control: "12px"
 components:
+  case-masthead:
+    backgroundColor: "{colors.navy}"
+    textColor: "{colors.paper}"
+    padding: "25px 4vw"
   button-primary:
-    backgroundColor: "{colors.green}"
-    textColor: "{colors.white}"
-    rounded: "{rounded.control}"
+    backgroundColor: "{colors.blue}"
+    textColor: "{colors.paper}"
+    rounded: "{rounded.action}"
+    height: "40px"
     padding: "6px 12px"
-  button-primary-hover:
-    backgroundColor: "{colors.green-dark}"
   button-secondary:
     backgroundColor: "{colors.paper}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.control}"
+    textColor: "{colors.navy}"
+    rounded: "{rounded.action}"
+    height: "40px"
     padding: "6px 12px"
   search-field:
-    backgroundColor: "{colors.search-field}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.panel}"
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.navy}"
+    rounded: "{rounded.field}"
+    width: "230px"
     padding: "4px 6px 4px 11px"
   case-tab-active:
-    textColor: "{colors.green-dark}"
+    textColor: "{colors.blue-deep}"
     height: "43px"
-  status-badge:
-    backgroundColor: "{colors.mint}"
-    textColor: "{colors.green}"
-    typography: "{typography.label}"
-    rounded: "{rounded.control}"
-    padding: "5px 8px"
-  finding-card:
-    textColor: "{colors.ink}"
-    rounded: "{rounded.panel}"
-    padding: "13px 12px"
+  flagged-event:
+    backgroundColor: "{colors.flagged-row}"
+    textColor: "{colors.navy}"
+    height: "59px"
+  decision-rail:
+    backgroundColor: "{colors.rail}"
+    textColor: "{colors.navy}"
 ---
 
 # Design System: Resolve
 
 ## Overview
 
-**Creative North Star: "The Evidence Ledger"**
+**Creative North Star: "The Transaction Tape"**
 
-Resolve gives the chronology the widest column and keeps decisions within reach. A dark application bar marks the simulation boundary above a pale queue, a warm-white case sheet, and a lightly tinted review panel. Fine rules keep records aligned and easy to scan.
+Resolve reconstructs an order across four sources on a shared UTC chronology. A horizontal triage strip leads to a navy case masthead, a white ruled reconstruction, and a separate decision rail.
 
 **Key Characteristics**
 
-- Ruled evidence rows keep time, source, event, amount, and record access aligned.
-- Text labels identify status and certainty alongside color.
-- Review controls stay close to the evidence they act on.
+- The masthead pairs case identity and status with the reconciled totals.
+- Four desktop source tracks make events easy to compare against a shared time axis.
+- Rust orange marks excess payment and the record that explains it.
 
 ## Colors
 
 ### Primary
 
-Forest green marks approval and the selected tab. Deep green marks evidence links and the approval hover state. Mint supports positive statuses and action icons.
+Ink navy frames the case, and blue marks navigation and controls. White provides contrast across the masthead and a quiet background for reconstruction.
 
 ### Secondary
 
-Amber identifies confirmed discrepancies and flagged payments. Its pale background locates the affected row or finding.
-
-### Tertiary
-
-Slate blue and its pale companion identify uncertain evidence.
+Rust draws attention to excess payment, the corresponding transaction, and confirmed findings on light surfaces. Light orange brings excess into focus against the navy masthead. Labels identify the source, certainty, and case status alongside each accent.
 
 ### Neutral
 
-Near-black green is the reading ink, and muted green-gray carries metadata and supporting detail. Paper, queue, and review surfaces use closely related tints. The dark application bar carries the product name and Simulation label.
+Use muted slate for timestamps and supporting details. Cool rules separate time, source tracks, and decisions.
 
 ## Typography
 
-Inter Variable carries the hierarchy, from the large case heading to compact labels. Regular prose sits below the section headings. Use tabular monospace for order and record IDs, UTC event times, monetary values, and raw payloads.
+Georgia carries the case masthead and reconstruction headings. Inter Variable carries controls, labels, and prose. Use tabular monospace for order IDs, record IDs, UTC timestamps, amounts, and raw source records.
 
 ## Layout
 
-The desktop queue is 285px wide. The case header pairs the buyer and status with the reconciled totals. Below the tabs, evidence takes the flexible column and the findings panel gets 32% of the case grid with a 291px minimum.
+The triage strip places search and filters above a horizontally scrollable queue. The masthead brings the buyer, order details, status, and balances together. The reconstruction uses a shared time column with numbered tracks for Orders, Payments, Inventory, and Shipping. Findings and resolution have their own rail alongside the reconstruction on desktop.
 
-At 1130px and below, the queue narrows to 240px, the review column to 273px, and the case header can wrap. At 940px and below, findings and resolution follow the evidence in one column. Cases with findings display a jump link in the case header. At 700px and below, the queue stacks above the case, the totals span the case width, and compact timeline rows keep timestamps and record actions visible.
+At 940px and below, findings follow the evidence and cases with findings gain a jump link in the masthead. At 700px and below, search spans the triage strip and a single timeline carries events in UTC order with adjacent source names and record controls.
 
 ## Elevation & Depth
 
-Surface tints and one-pixel rules establish depth. Inset edges pick out the selected queue item and flagged timeline event. The confirmation dialog uses a translucent dark backdrop to separate it from the case.
+Rules, tonal surfaces, and the dark masthead establish the hierarchy. The confirmation dialog separates from the case with a dark translucent backdrop.
 
 ## Shapes
 
-Controls and compact status labels have small corners. Search, totals, and finding cards use slightly softer corners, while queue rows and tabs stay square against their rules. The confirmation dialog uses a larger radius.
+The Resolve mark is two offset diagonal strokes. Use square rules to align evidence and compact corners for controls.
 
 ## Components
 
-### Queue and search
+### Triage strip
 
-Search filters by order, customer, item, and summary. Submitting an exact order ID or a single match opens the case. The selected row has a tinted background and leading inset edge. Case selection updates the URL and moves focus to the case heading when the evidence loads.
+Search and filter investigations, and show the current selection in the horizontal results. Case selection updates the URL and takes focus to the case heading once its evidence loads.
 
-### Evidence navigation
+### Reconstruction
 
-Timeline, Source records, and Audit trail share an underlined selected tab and support arrow keys, Home, and End. Timeline entries group by UTC date, align their amounts, and expose a named record control. Opening a supporting record switches to Source records, expands and focuses the matching record, and brings it into view.
+Timeline, Source records, and Audit trail share the case evidence tabs. A record control opens and focuses the exact source record. The payload unfolds briefly when motion is enabled. Keep events in UTC order with the source and amount adjacent to the event.
 
-### Findings and review
+### Decision rail
 
-Certainty labels and icons distinguish confirmed findings from uncertain evidence. A healthy case ends in a reconciliation summary. The approval button is filled and the rejection button is outlined. Either opens a confirmation that identifies the action and asks for the reviewer and reason. Audit entries show the outcome, reason, evidence snapshot, and simulated execution receipt when one exists.
+Present the finding’s certainty, supporting records, and proposed action together. Approve and Reject open a confirmation that identifies the action and asks for a reviewer and reason. Audit entries show the outcome, rationale, evidence snapshot, and simulated receipt when available. Healthy cases end with a reconciliation summary.
 
 ## Do's and Don'ts
 
-- **Do** keep the exact source record reachable from each timeline event and finding.
-- **Do** keep keyboard focus visible, and give loading, empty, and error states readable text.
-- **Don't** use color alone to communicate case status or certainty.
+- **Do** keep source labels and exact record links visible as the reconstruction adapts.
+- **Do** carry the amount and target into the review confirmation and the outcome into the audit trail.
+- **Don't** rely on color alone to identify a status, source, or finding.

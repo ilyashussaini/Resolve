@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { AlertTriangle, ArrowUpRight, Check, CircleHelp, ClipboardCheck, Layers3, RotateCcw, Workflow } from "lucide-react";
+import { AlertTriangle, ArrowUpRight, Check, CircleHelp, ClipboardCheck, RotateCcw, Workflow } from "lucide-react";
 import { AuditTrail, outcomeNames, SourceRecords, Timeline } from "./evidence";
 import {
   type Case, type Decision, type Finding, type Proposal,
@@ -42,7 +42,7 @@ export function CaseWorkspace({ data, onReviewed }: { data: Case; onReviewed: ()
   return <>
     <header className="case-header">
       <div className="case-title">
-        <div className="case-id"><Layers3 size={15} aria-hidden="true" /><span className="mono">{data.order_id}</span></div>
+        <div className="case-id">Case file / <span className="mono">{data.order_id}</span></div>
         <div className="title-line"><h1 id="case-heading" tabIndex={-1}>{data.buyer}</h1>
           <span className={`badge status-${statusClass[data.status]}`}>{data.status}</span></div>
         <p>{data.item}<span className="divider-dot">·</span>Placed {day(data.placed_at)}</p>
