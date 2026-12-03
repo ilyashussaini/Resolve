@@ -8,6 +8,10 @@ import os
 import stripe
 
 
+class RefundDeadlineExpired(Exception):
+    """The approved request can now only be observed."""
+
+
 class StripeUnavailable(Exception):
     """Safe for API errors; SDK exceptions can contain request or customer details."""
 
@@ -119,7 +123,7 @@ class StripeGateway:
                                  "updated_at": timestamp(intent["created"])})
         return rows
 
-    def refund(self, order_id, proposal, key):
+    def refund(self, order_id, proposal, key, deadline):
         with provider_errors():
             charge = self.api.charges.retrieve(proposal["target"], params={"expand": ["balance_transaction"]}).to_dict()
             require(charge["livemode"] is False and charge["id"] == proposal["target"]
@@ -137,6 +141,8 @@ class StripeGateway:
                     return refund["id"]
             require(charge["amount_refunded"] == 0
                     and all(refund["status"] in ("failed", "canceled") for refund in refunds))
+            if datetime.now(timezone.utc) >= deadline:
+                raise RefundDeadlineExpired
             created = self.api.refunds.create(params={"charge": charge["id"], "amount": proposal["amount"],
                                                      "reason": "duplicate",
                                                      "metadata": {"resolve_key": key, "resolve_order_id": order_id}},

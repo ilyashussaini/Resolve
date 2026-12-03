@@ -173,3 +173,32 @@ test("pending Stripe approval reconciles through the existing audit entry", asyn
   await expect(page.getByRole("button", { name: "Reconcile refund" })).toHaveCount(0);
   expect(calls).toBe(1);
 });
+
+test("operator records a read-only evidence check while replacement refunds stay blocked", async ({ page, request }) => {
+  const current = await (await request.get("/api/cases/ORD-10482")).json();
+  const finding = current.audit[0]?.finding ?? current.findings[0];
+  const review = { at: "2025-03-12T10:00:00Z", actor: "Reviewer", reason: "Two captures",
+    decision: "approve", finding, outcome: "operator_investigation", receipt: null, evidence_snapshot: {},
+    investigation_reason: "Conflicting provider receipt", reconciliation_checks: [] as object[] };
+  const changed = { ...finding, proposal: { ...finding.proposal, id: "f".repeat(24) } };
+  await page.route("**/api/cases/ORD-10482", route => route.fulfill({ json: {
+    ...current, payment_source: "stripe_test", demo_login: false, audit: [review], findings: [changed],
+  } }));
+  await page.route("**/reviews/*/reconcile", route => {
+    const { reason } = route.request().postDataJSON();
+    expect(reason).toBe("Receipt amount differs");
+    expect(Boolean(route.request().headers().authorization)).toBe(true);
+    review.reconciliation_checks.push({ at: review.at, actor: "Investigator", reason, outcome: review.outcome });
+    return route.fulfill({ json: review });
+  });
+  await page.goto("/?order=ORD-10482");
+  await expect(page.getByText("Conflicting provider receipt")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Approve", exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Check provider evidence" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Reviewer username").fill("investigator");
+  await dialog.getByLabel("Reviewer password").fill("fixture");
+  await dialog.getByLabel("Investigation notes").fill("Receipt amount differs");
+  await dialog.getByRole("button", { name: "Record evidence check" }).click();
+  await expect(page.getByRole("tabpanel")).toContainText("Receipt amount differs");
+});

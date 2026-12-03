@@ -77,3 +77,7 @@ Use a new project name with a free port for another fresh browser run. GitHub Ac
 ## Limits and next steps
 
 This loopback demo has one configured reviewer, one tracking reference per order, and a small queue. The integration supports registered Stripe test payments. Fulfillment and delivery actions remain manual follow-ups. A production deployment would need managed reviewer identities, TLS and operational monitoring for unresolved provider outcomes.
+
+## Engineering evaluation
+
+The [seeded benchmark](benchmarks/README.md) compares Resolve with a payment-total and status baseline. It includes per-category accuracy, refund eligibility, timing samples and the healthy cases that produced false alarms. [Recovery tests and concurrency tradeoffs](docs/reliability.md) describe the controlled provider failures. The [native Stripe acceptance record](docs/stripe-test-mode.md#native-stripe-acceptance-record) documents the separate sandbox transaction.

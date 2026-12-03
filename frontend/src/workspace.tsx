@@ -76,7 +76,8 @@ export function CaseWorkspace({ data, onReviewed }: { data: Case; onReviewed: ()
 function ReviewPanel({ data, onReviewed, openRecord, showAudit }: {
   data: Case; onReviewed: () => void; openRecord: (ref: string) => void; showAudit: () => void;
 }) {
-  const [review, setReview] = useState<{ action: Decision | "reconcile"; proposal: Proposal } | null>(null);
+  const [review, setReview] = useState<{ action: Decision | "reconcile" | "inspect"; proposal: Proposal } | null>(null);
+  const reserved = data.audit.some(entry => ["pending", "operator_investigation"].includes(entry.outcome));
   const stripe = data.payment_source === "stripe_test";
   return <aside className="review-panel" aria-labelledby="review-heading">
     <div className="section-head"><div><h2 id="review-heading" tabIndex={-1}>Findings &amp; resolution</h2></div></div>
@@ -89,13 +90,18 @@ function ReviewPanel({ data, onReviewed, openRecord, showAudit }: {
       const reviewed = data.audit.some((review) => review.finding.proposal.id === proposal?.id);
       return <div className="finding" key={item.code}>
         <FindingSummary item={item} openRecord={openRecord} />
-        {proposal && !reviewed && <Recommendation proposal={proposal} stripe={stripe}
+        {proposal && !reviewed && !(stripe && reserved && proposal.mode === "refund") && <Recommendation proposal={proposal} stripe={stripe}
           onDecision={(action) => setReview({ action, proposal })} />}
       </div>;
     })}
     {data.audit.map((audit) => <div className="reviewed-note" key={audit.finding.proposal.id}>
       <ClipboardCheck size={20} aria-hidden="true" />
       <div><h3>{outcomeNames[audit.outcome]}</h3><p>{audit.finding.proposal.title}</p>
+        {audit.outcome === "operator_investigation" && <>
+          <p>{audit.investigation_reason}</p>
+          <p>Replacement refunds are blocked. Check the provider receipt against the approved charge and amount.</p>
+          <button className="button" onClick={() => setReview({ action: "inspect", proposal: audit.finding.proposal })}>Check provider evidence</button>
+        </>}
         {audit.outcome === "pending" && <button className="button" onClick={() => setReview({
           action: "reconcile", proposal: audit.finding.proposal,
         })}>Reconcile refund</button>}
@@ -150,16 +156,17 @@ function Recommendation({ proposal, stripe, onDecision }: {
 }
 
 function ReviewDialog({ action, proposal, data, onClose, onRefresh, onSaved }: {
-  action: Decision | "reconcile"; proposal: Proposal; data: Case;
+  action: Decision | "reconcile" | "inspect"; proposal: Proposal; data: Case;
   onClose: () => void; onRefresh: () => void; onSaved: () => void;
 }) {
   const [pending, setPending] = useState(false);
   const [stale, setStale] = useState(false);
   const [error, setError] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
-  const reconcile = action === "reconcile";
+  const inspect = action === "inspect";
+  const reconcile = action === "reconcile" || inspect;
   const demo = data.demo_login && data.payment_source === "simulated";
-  const confirm = reconcile ? "Reconcile refund" : action === "approve" ? "Confirm approval" : "Confirm rejection";
+  const confirm = inspect ? "Record evidence check" : reconcile ? "Reconcile refund" : action === "approve" ? "Confirm approval" : "Confirm rejection";
 
   useEffect(() => {
     dialog.current?.showModal();
@@ -178,7 +185,7 @@ function ReviewDialog({ action, proposal, data, onClose, onRefresh, onSaved }: {
       await request(reconcile ? path + "/reconcile" : path, {
         method: reconcile ? "POST" : "PUT",
         headers: { Authorization: `Basic ${credentials}`, "Content-Type": "application/json" },
-        body: reconcile ? undefined : JSON.stringify({ decision: action, reason: form.get("reason") }),
+        body: inspect ? JSON.stringify({ reason: form.get("reason") }) : reconcile ? undefined : JSON.stringify({ decision: action, reason: form.get("reason") }),
       });
       dialog.current?.close();
       onSaved();
@@ -193,15 +200,15 @@ function ReviewDialog({ action, proposal, data, onClose, onRefresh, onSaved }: {
   return <dialog ref={dialog} aria-labelledby="review-title" aria-describedby="review-summary"
     onClose={onClose} onCancel={(event) => { if (pending) event.preventDefault(); }}>
     <form onSubmit={submit}>
-      <h2 id="review-title">{reconcile ? "Reconcile Stripe test refund" : action === "approve" ? "Approve resolution" : "Reject resolution"}</h2>
+      <h2 id="review-title">{inspect ? "Check provider evidence" : reconcile ? "Reconcile Stripe test refund" : action === "approve" ? "Approve resolution" : "Reject resolution"}</h2>
       <p id="review-summary">{proposal.title}{proposal.mode === "refund" && ` · ${money(proposal.amount, proposal.currency)} ${proposal.currency} · ${proposal.target}`}</p>
-      {data.payment_source === "stripe_test" && <p>{reconcile
+      {data.payment_source === "stripe_test" && <p>{inspect ? "This check reads the current Stripe evidence and records your observations in the audit trail." : reconcile
         ? "Check the approved request with Stripe and retry it if eligible."
         : action === "approve" && proposal.mode === "refund" ? "Confirming submits this refund to Stripe test mode." : "Stripe test-mode evidence."}</p>}
       {demo && <p>Local demo sign-in uses <code>demo</code> for both fields.</p>}
       <label>Reviewer username<input name="username" autoComplete="username" defaultValue={demo ? "demo" : ""} required /></label>
       <label>Reviewer password<input name="password" type="password" autoComplete="current-password" defaultValue={demo ? "demo" : ""} required /></label>
-      {!reconcile && <label>Review reason<textarea name="reason" required maxLength={500} rows={3}
+      {(!reconcile || inspect) && <label>{inspect ? "Investigation notes" : "Review reason"}<textarea name="reason" required maxLength={500} rows={3}
         placeholder="Summarize the evidence for your decision" /></label>}
       {error && <p role="alert" className="form-error">{error}</p>}
       <div className="dialog-actions">
