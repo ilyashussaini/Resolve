@@ -29,10 +29,12 @@ def prepare(db, gateway, order_id):
     ids = []
     for index in range(2):
         # Unconfirmed intents cannot collect funds, even if the process dies before the DB commit.
+        # Stripe binds idempotency keys to the original request parameters.
         intent = gateway.api.payment_intents.create(
             params={"amount": 12900, "currency": "usd", "capture_method": "automatic",
-                    "payment_method_types": ["card"], "metadata": metadata},
-            options={"idempotency_key": f"resolve-demo-{order_id}-intent-{index}"},
+                    "automatic_payment_methods": {"enabled": True, "allow_redirects": "never"},
+                    "metadata": metadata},
+            options={"idempotency_key": f"resolve-demo-{order_id}-intent-{index}-dynamic-v2"},
         ).to_dict()
         require(intent["livemode"] is False and intent["metadata"]["resolve_order_id"] == order_id)
         ids.append(intent["id"])

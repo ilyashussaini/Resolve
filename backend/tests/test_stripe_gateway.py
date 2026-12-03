@@ -100,6 +100,22 @@ class StripeGatewayTests(TestCase):
                                              "payment_identity": "pi_first", "obligation_id": "old-checkout"}, "key")
         self.client.refunds.create.assert_not_called()
 
+    def test_demo_create_uses_dashboard_payment_methods_and_versioned_keys(self):
+        from resolve import stripe_demo
+        order_id = "ORD-20001"
+        def create(*, params, options):
+            self.assertNotIn("payment_method_types", params)
+            self.assertEqual(params["automatic_payment_methods"], {"enabled": True, "allow_redirects": "never"})
+            key = options["idempotency_key"]
+            self.assertTrue(key.endswith("-dynamic-v2"))
+            return resource({"id": key, "livemode": False, "metadata": params["metadata"]})
+
+        self.client.payment_intents.create.side_effect = create
+        self.enterContext(patch.object(stripe_demo, "records_for", return_value=[]))
+        self.enterContext(patch.object(stripe_demo, "insert_record"))
+        order = stripe_demo.prepare(MagicMock(), self.gateway, order_id)
+        self.assertEqual(len(set(order["stripe_intents"])), 2)
+
     def test_completed_demo_resumes_without_creating_or_confirming_more_payments(self):
         from resolve import stripe_demo
         order = {**self.order, "payment_source": "stripe_test", "stripe_demo": True,
