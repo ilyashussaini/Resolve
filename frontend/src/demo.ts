@@ -4,8 +4,26 @@ import { RequestError, type Audit, type Case, type QueueEntry } from "./model";
 const cases = fixtures as Case[];
 const storageKey = "resolve.public-demo.v1";
 
+// Keep the current tab usable when storage is unavailable or an old snapshot is corrupt.
+let changes: Record<string, Case> | undefined;
+
+function readChanges(): Record<string, Case> {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(storageKey) ?? "{}");
+    if (saved && typeof saved === "object" && !Array.isArray(saved)) return saved;
+  } catch {
+    // A fresh session still supports all demo actions.
+  }
+  return {};
+}
+
 export function resetDemo() {
-  sessionStorage.removeItem(storageKey);
+  changes = {};
+  try {
+    sessionStorage.removeItem(storageKey);
+  } catch {
+    // There is no accessible session storage to clear.
+  }
 }
 
 function queueEntry(item: Case): QueueEntry {
@@ -60,14 +78,14 @@ function recordReview(item: Case, id: string, decision: unknown, reason: string)
 
 export async function demoRequest<T>(path: string, options?: RequestInit): Promise<T> {
   options?.signal?.throwIfAborted();
-  const changes: Record<string, Case> = JSON.parse(sessionStorage.getItem(storageKey) ?? "{}");
+  const state = changes ??= readChanges();
   if (path === "/api/cases" && !options?.method) {
-    return cases.map(item => queueEntry(changes[item.order_id] ?? item)) as T;
+    return cases.map(item => queueEntry(state[item.order_id] ?? item)) as T;
   }
   const match = /^\/api\/cases\/(ORD-\d+)(?:\/reviews\/([a-f0-9]{24})(\/reconcile)?)?$/.exec(path);
   const initial = cases.find(item => item.order_id === match?.[1]);
   if (!match || !initial) throw new RequestError(404, "Order was not found in the public simulation.");
-  const item = changes[initial.order_id] ?? structuredClone(initial);
+  const item = structuredClone(state[initial.order_id] ?? initial);
   const [, , proposalId, reconcile] = match;
   if (!proposalId && !options?.method) return item as T;
   const body = JSON.parse(String(options?.body ?? "{}"));
@@ -85,7 +103,11 @@ export async function demoRequest<T>(path: string, options?: RequestInit): Promi
   } else {
     throw new RequestError(405, "This action is unavailable in the simulation.");
   }
-  changes[item.order_id] = item;
-  sessionStorage.setItem(storageKey, JSON.stringify(changes));
+  state[item.order_id] = item;
+  try {
+    sessionStorage.setItem(storageKey, JSON.stringify(state));
+  } catch {
+    // Keep the update for this page when persistence is unavailable.
+  }
   return audit as T;
 }

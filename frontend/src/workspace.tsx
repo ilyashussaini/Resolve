@@ -99,8 +99,8 @@ function ReviewPanel({ data, onReviewed, openRecord, showAudit }: {
       <div><h3>{outcomeNames[audit.outcome]}</h3><p>{audit.finding.proposal.title}</p>
         {audit.outcome === "operator_investigation" && <>
           <p>{audit.investigation_reason}</p>
-          <p>Replacement refunds are blocked. Check the provider receipt against the approved charge and amount.</p>
-          <button className="button" onClick={() => setReview({ action: "inspect", proposal: audit.finding.proposal })}>Check provider evidence</button>
+          <p>{publicDemo ? "Replacement refunds are blocked while the receipt is unverified. Review the simulated approval evidence and record what is missing." : "Replacement refunds are blocked. Check the provider receipt against the approved charge and amount."}</p>
+          <button className="button" onClick={() => setReview({ action: "inspect", proposal: audit.finding.proposal })}>{publicDemo ? "Record simulated evidence check" : "Check provider evidence"}</button>
         </>}
         {audit.outcome === "pending" && <button className="button" onClick={() => setReview({
           action: "reconcile", proposal: audit.finding.proposal,
@@ -201,16 +201,16 @@ function ReviewDialog({ action, proposal, data, onClose, onRefresh, onSaved }: {
   return <dialog ref={dialog} aria-labelledby="review-title" aria-describedby="review-summary"
     onClose={onClose} onCancel={(event) => { if (pending) event.preventDefault(); }}>
     <form onSubmit={submit}>
-      <h2 id="review-title">{inspect ? "Check provider evidence" : reconcile ? "Reconcile Stripe test refund" : action === "approve" ? "Approve resolution" : "Reject resolution"}</h2>
+      <h2 id="review-title">{inspect ? (publicDemo ? "Review simulated refund evidence" : "Check provider evidence") : reconcile ? "Reconcile Stripe test refund" : action === "approve" ? "Approve resolution" : "Reject resolution"}</h2>
       <p id="review-summary">{proposal.title}{proposal.mode === "refund" && ` · ${money(proposal.amount, proposal.currency)} ${proposal.currency} · ${proposal.target}`}</p>
       {publicDemo && <p>Your decision is saved in this browser. All payment records and actions are simulated.</p>}
       {!publicDemo && data.payment_source === "stripe_test" && <p>{inspect ? "This check reads the current Stripe evidence and records your observations in the audit trail." : reconcile
         ? "Check the approved request with Stripe and retry it if eligible."
         : action === "approve" && proposal.mode === "refund" ? "Confirming submits this refund to Stripe test mode." : "Stripe test-mode evidence."}</p>}
       {!publicDemo && <>
-      {demo && <p>Local demo sign-in uses <code>demo</code> for both fields.</p>}
-      <label>Reviewer username<input name="username" autoComplete="username" defaultValue={demo ? "demo" : ""} required /></label>
-      <label>Reviewer password<input name="password" type="password" autoComplete="current-password" defaultValue={demo ? "demo" : ""} required /></label>
+        {demo && <p>Local demo sign-in uses <code>demo</code> for both fields.</p>}
+        <label>Reviewer username<input name="username" autoComplete="username" defaultValue={demo ? "demo" : ""} required /></label>
+        <label>Reviewer password<input name="password" type="password" autoComplete="current-password" defaultValue={demo ? "demo" : ""} required /></label>
       </>}
       {(!reconcile || inspect) && <label>{inspect ? "Investigation notes" : "Review reason"}<textarea name="reason" required maxLength={500} rows={3}
         placeholder="Summarize the evidence for your decision" /></label>}

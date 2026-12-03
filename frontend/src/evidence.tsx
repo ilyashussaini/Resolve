@@ -1,6 +1,6 @@
 import { Archive, ArrowUpRight, CreditCard, Package, Truck } from "lucide-react";
 import { useEffect, useRef } from "react";
-import { type Audit, type Case, type Source, type TimelineEntry, day, money, sourceNames, time } from "./model";
+import { type Audit, type Case, type Source, type TimelineEntry, day, money, publicDemo, sourceNames, time } from "./model";
 
 const sourceIcons = { orders: Package, payments: CreditCard, inventory: Archive, shipping: Truck };
 
@@ -96,7 +96,7 @@ export function AuditTrail({ audit }: { audit: Audit[] }) {
       <blockquote>{review.reason}</blockquote>
       {review.receipt && <p>Receipt <code>{review.receipt}</code></p>}
       {review.reconciliation_checks?.map((check, index) => <div key={index}>
-        <h4>Provider evidence checked</h4>
+        <h4>{publicDemo ? "Simulated evidence check recorded" : "Provider evidence checked"}</h4>
         <p>{day(check.at)} · {time(check.at)} UTC · {check.actor} · {check.outcome === "provider_unavailable" ? "Provider unavailable" : outcomeNames[check.outcome]}</p>
         <blockquote>{check.reason}</blockquote>
       </div>)}

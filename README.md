@@ -6,7 +6,7 @@ A customer reports two charges, but the order system shows one purchase. Resolve
 
 ## Try the browser simulation
 
-Open the duplicate-charge case, inspect the later capture, and approve the simulated refund. The audit records the decision. The ambiguous-refund case lets you investigate a reserved refund and record an evidence check. Decisions belong to the visitor's browser session. **Reset demo** restores the synthetic cases.
+Open the duplicate-charge case, inspect the later capture, and approve the simulated refund. The audit records the decision. The ambiguous-refund case lets you investigate a reserved refund and record an evidence check. Decisions belong to the visitor's browser tab and survive reloads when session storage is available. **Reset demo** restores the synthetic cases.
 
 Build and preview the same static site that Pages serves, using Node.js 22:
 
@@ -16,6 +16,10 @@ npm ci
 npm run build:demo
 npx vite preview --mode demo --outDir dist-demo
 ~~~
+
+![Public simulation showing a duplicate charge and its recommended refund](docs/screenshots/public-demo.png)
+
+[Mobile simulation showing a reserved refund](docs/screenshots/public-demo-mobile.png)
 
 ## Architecture
 
@@ -34,10 +38,10 @@ Vite builds both frontend targets. Docker Compose runs the full local service an
 
 ## Deploy to Cloudflare Pages
 
-1. In **Workers & Pages**, create a **Pages** application and choose Git integration. Connect GitHub and select the Resolve repository. A private repository can be connected with access granted to Cloudflare.
+1. In the Cloudflare dashboard open **Workers & Pages → Create application → Pages → Connect to Git**. Authorize Cloudflare’s GitHub integration for the Resolve repository, select the repository, and start setup. Cloudflare Pages supports private GitHub repositories.
 2. Choose `main` as the production branch once the demo changes are merged. Use **None** for the framework preset, `frontend` for the root directory, `npm run build:demo` for the build command and `dist-demo` for the output directory.
-3. Set `NODE_VERSION` to `22` for production and preview builds. Leave application secrets unset. Save and deploy on the Free plan.
-4. Open the assigned `pages.dev` address. Approve and reset the simulated duplicate refund, then deep-link to `/?order=ORD-10487` on a phone. Replace the placeholder above with the verified address after deployment.
+3. Set `NODE_VERSION` to `22` for production and preview builds. Leave application secrets and bindings empty. Choose **Save and Deploy** on the Free plan.
+4. Open the assigned `pages.dev` address. In your browser’s Network panel, confirm the document response includes `Content-Security-Policy` with `connect-src 'none'`. Approve and reset the simulated duplicate refund and verify that loading and using the demo makes only same-origin asset requests. Open `/?order=ORD-10487` on a phone and record a simulated evidence check. Replace the README placeholder with the verified address.
 
 [Cloudflare Pages build settings](https://developers.cloudflare.com/pages/configuration/build-configuration/) · [Publication audit](docs/publication-audit.md)
 
@@ -57,7 +61,7 @@ The native sandbox acceptance case reconciled two $129 captures to one $129 refu
 
 Configure the server-side test key, webhook signing secret and reviewer credentials using local masked prompts. Then seed two sandbox payments for one checkout and follow the refund through its provider receipt. [Setup and walkthrough](docs/stripe-test-mode.md)
 
-## Simulated demo cases
+## Synthetic cases
 
 | Order | What to verify | Resolution |
 | --- | --- | --- |
@@ -66,8 +70,9 @@ Configure the server-side test key, webhook signing secret and reviewer credenti
 | `ORD-10484` | Alex Morgan's carrier scan says delivered, while the order system reports an exception on the same tracking code. | Approve or reject manual carrier verification. Delivery remains uncertain. |
 | `ORD-10485` | Sam Rivera has a failed attempt followed by one completed charge, with matching shipment status. | Healthy control. |
 | `ORD-10486` | Riley Brooks has two completed charges and a completed refund that reconciles the order balance. | Healthy control. |
+| `ORD-10487` (public simulation) | The approved duplicate refund timed out and its receipt remains unverified after the retry window. | Record a simulated evidence check. The refund stays reserved. |
 
-Open a timeline event or a finding's **Supporting records** to inspect its source evidence. Reviews require a server-authenticated reviewer and a reason. The local simulated demo prefills its public demo login. The **Audit trail** records the decision, the exact evidence at review time, and any simulated receipt.
+Open a timeline event or a finding's **Supporting records** to inspect its source evidence. In the full local workspace, reviews require a server-authenticated reviewer and a reason. The local simulated demo prefills its public demo login. The **Audit trail** records the decision, the exact evidence at review time, and any simulated receipt.
 
 ![Duplicate charge investigation](docs/screenshots/investigation.png)
 
@@ -113,7 +118,14 @@ npx playwright install chromium
 RESOLVE_URL=http://127.0.0.1:8001 npm test
 ```
 
-Use a new project name with a free port for another fresh browser run. GitHub Actions builds the Compose app, runs the PostgreSQL-backed suite, and runs Playwright against the live service.
+Run the standalone demo suite from `frontend`:
+
+~~~sh
+npm run build:demo
+npx playwright test --config playwright.demo.config.ts
+~~~
+
+Use a new project name with a free port for another fresh local application browser run. GitHub Actions builds the Compose app, runs the PostgreSQL-backed suite, and runs Playwright against the live service.
 
 ## Limits and next steps
 
