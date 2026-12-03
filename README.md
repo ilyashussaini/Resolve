@@ -2,7 +2,7 @@
 
 A customer reports two charges, but the order system shows one purchase. Resolve reconstructs the transaction across payments, orders, inventory and shipping, links discrepancies to source records, and lets a reviewer decide what to do.
 
-**Public interactive demo:** deployment URL pending.
+**Public interactive demo:** [resolve-demo-e1k.pages.dev](https://resolve-demo-e1k.pages.dev/)
 
 ## Try the browser simulation
 
@@ -41,7 +41,7 @@ Vite builds both frontend targets. Docker Compose runs the full local service an
 1. In the Cloudflare dashboard open **Workers & Pages → Create application → Pages → Connect to Git**. Authorize Cloudflare’s GitHub integration for the Resolve repository, select the repository, and start setup. Cloudflare Pages supports private GitHub repositories.
 2. Choose `main` as the production branch once the demo changes are merged. Use **None** for the framework preset, `frontend` for the root directory, `npm run build:demo` for the build command and `dist-demo` for the output directory.
 3. Set `NODE_VERSION` to `22` for production and preview builds. Leave application secrets and bindings empty. Choose **Save and Deploy** on the Free plan.
-4. Open the assigned `pages.dev` address. In your browser’s Network panel, confirm the document response includes `Content-Security-Policy` with `connect-src 'none'`. Approve and reset the simulated duplicate refund and verify that loading and using the demo makes only same-origin asset requests. Open `/?order=ORD-10487` on a phone and record a simulated evidence check. Replace the README placeholder with the verified address.
+4. Open the assigned `pages.dev` address. In your browser’s Network panel, confirm the document response includes `Content-Security-Policy` with `connect-src 'none'`. Approve and reset the simulated duplicate refund and verify that loading and using the demo makes only same-origin asset requests. Open `/?order=ORD-10487` on a phone and record a simulated evidence check.
 
 [Cloudflare Pages build settings](https://developers.cloudflare.com/pages/configuration/build-configuration/) · [Publication audit](docs/publication-audit.md)
 
