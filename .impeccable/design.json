@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-03T03:26:34.890Z",
+  "title": "Design System: Resolve",
+  "extensions": {
+    "shadows": [
+      {
+        "name": "selected-queue-edge",
+        "value": "inset 0 -3px #234fa0",
+        "purpose": "Marks the selected case in the horizontal queue."
+      },
+      {
+        "name": "flagged-event-edge",
+        "value": "inset 1px 0 #ae5028",
+        "purpose": "Marks the excess payment in the reconstruction."
+      }
+    ],
+    "motion": [
+      {
+        "name": "source-payload-unfold",
+        "value": "unfold .14s ease-out",
+        "purpose": "Reveals a newly opened source record when reduced motion is off."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "wrap-case-header",
+        "value": "1130px"
+      },
+      {
+        "name": "stack-decision-rail",
+        "value": "940px"
+      },
+      {
+        "name": "compact-tape",
+        "value": "700px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Approve button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Opens approval confirmation.",
+      "html": "<button type=\"button\" class=\"ds-button-primary\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 6 9 17l-5-5\"/></svg> Approve</button>",
+      "css": ".ds-button-primary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 6px 12px; border-radius: 2px; font: 650 12px \"Inter Variable\", Inter, system-ui, sans-serif; cursor: pointer; border: 1px solid #234fa0; background: #234fa0; color: #fff; } .ds-button-primary:hover { border-color: #1c3d76; background: #1c3d76; } .ds-button-primary:focus-visible { outline: 2px solid #3469be; outline-offset: 3px; }"
+    },
+    {
+      "name": "Reject button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Opens rejection confirmation.",
+      "html": "<button type=\"button\" class=\"ds-button-secondary\">Reject</button>",
+      "css": ".ds-button-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 6px 12px; border-radius: 2px; font: 650 12px \"Inter Variable\", Inter, system-ui, sans-serif; cursor: pointer; border: 1px solid #d6dce4; background: #fff; color: #172943; } .ds-button-secondary:hover { background: #e4ecfb; } .ds-button-secondary:focus-visible { outline: 2px solid #3469be; outline-offset: 3px; }"
+    },
+    {
+      "name": "Investigation search",
+      "kind": "input",
+      "refersTo": "search-field",
+      "description": "Finds an investigation from the triage strip.",
+      "html": "<div class=\"ds-search\" role=\"search\" aria-label=\"Find an investigation\"><svg aria-hidden=\"true\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/></svg><input class=\"ds-search-input\" aria-label=\"Search investigations\" placeholder=\"Order or customer\" type=\"search\"/><button type=\"button\" class=\"ds-search-button\" aria-label=\"Find order\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></button></div>",
+      "css": ".ds-search { display: flex; align-items: center; gap: 9px; box-sizing: border-box; max-width: 100%; width: 230px; padding: 4px 6px 4px 11px; color: #536071; background: #fff; border: 1px solid #bdc8d6; border-radius: 6px; } .ds-search:focus-within { border-color: #234fa0; outline: 1px solid #234fa0; } .ds-search-input { border: 0; color: #172943; min-width: 0; flex: 1; height: 31px; font: 12px \"Inter Variable\", Inter, system-ui, sans-serif; background: transparent; caret-color: #234fa0; } .ds-search-input:focus-visible { outline: 0; } .ds-search-button { display: inline-grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 5px; color: #234fa0; background: transparent; cursor: pointer; } .ds-search-button:hover { background: #e4ecfb; } .ds-search-button:focus-visible { outline: 2px solid #3469be; outline-offset: 3px; }"
+    },
+    {
+      "name": "Case evidence tabs",
+      "kind": "nav",
+      "refersTo": "case-tab-active",
+      "description": "Switches between the timeline, source records, and audit trail.",
+      "html": "<div class=\"ds-tabs\" aria-label=\"Case evidence\"><button class=\"ds-tab ds-tab-active\" type=\"button\">Timeline</button><button class=\"ds-tab\" type=\"button\">Source records</button><button class=\"ds-tab\" type=\"button\">Audit trail</button></div>",
+      "css": ".ds-tabs { display: flex; gap: clamp(9px, 4vw, 22px); border-bottom: 1px solid #d6dce4; } .ds-tab { min-height: 43px; border: 0; border-bottom: 2px solid transparent; background: transparent; font: 650 12px \"Inter Variable\", Inter, system-ui, sans-serif; color: #536071; padding: 0 2px; cursor: pointer; } .ds-tab:hover, .ds-tab-active { color: #1c3d76; } .ds-tab-active { border-bottom-color: #234fa0; } .ds-tab:focus-visible { outline: 2px solid #3469be; outline-offset: 3px; }"
+    },
+    {
+      "name": "Case masthead",
+      "kind": "custom",
+      "refersTo": "case-masthead",
+      "description": "Pairs case identity and totals against ink navy.",
+      "html": "<div class=\"ds-masthead\"><div><div class=\"ds-masthead-id\">Case file / ORD-10482</div><h3 class=\"ds-buyer\">Maya Chen</h3></div><dl class=\"ds-masthead-total\"><dt>Excess payment</dt><dd>$129.00</dd></dl></div>",
+      "css": ".ds-masthead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; padding: 25px 4vw; background: #172943; color: #fff; } .ds-masthead-id, .ds-masthead-total dt { color: #c6d4e9; font: 12px ui-monospace, \"Cascadia Mono\", \"SFMono-Regular\", Consolas, monospace; font-variant-numeric: tabular-nums; } .ds-buyer { margin: 8px 0; font: normal clamp(31px, 3.3vw, 50px)/1.1 Georgia, serif; letter-spacing: -.033em; } .ds-masthead-total { margin: 0; } .ds-masthead-total dd { margin: 6px 0 0; font: 500 clamp(28px, 4.2vw, 66px)/1 ui-monospace, \"Cascadia Mono\", \"SFMono-Regular\", Consolas, monospace; font-variant-numeric: tabular-nums; letter-spacing: -.04em; color: #ff9a6d; }"
+    },
+    {
+      "name": "Flagged transaction",
+      "kind": "custom",
+      "refersTo": "flagged-event",
+      "description": "Anchors the excess capture on the Payments track.",
+      "html": "<div class=\"ds-event\"><time class=\"ds-event-time\" datetime=\"09:22\">09:22</time><svg class=\"ds-trace\" viewBox=\"0 0 80 64\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M10 0v64 M30 0v64 M50 0v64 M70 0v64\" stroke=\"#d6dce4\"/><path d=\"M30 0v64\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"30\" cy=\"32\" r=\"7\" fill=\"currentColor\"/><text x=\"30\" y=\"35\" fill=\"white\" text-anchor=\"middle\" font-size=\"9\">2</text></svg><div class=\"ds-event-copy\"><strong>Payment captured <small class=\"ds-exception\">Excess capture</small></strong><span>Payments</span></div><span class=\"ds-event-amount\">$129.00</span><button type=\"button\" class=\"ds-record-link\" aria-label=\"Inspect source record\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 17 17 7\"/><path d=\"M7 7h10v10\"/></svg></button></div>",
+      "css": ".ds-event { display: grid; grid-template-columns: 42px minmax(45px, 80px) minmax(0, 1fr) auto 30px; grid-template-areas: \"time trace copy amount action\"; align-items: center; gap: 10px; min-height: 59px; padding: 0 7px 0 11px; background: #fff1e9; box-shadow: inset 1px 0 #ae5028; border-bottom: 1px solid #d6dce4; color: #172943; font-family: \"Inter Variable\", Inter, system-ui, sans-serif; } .ds-trace { width: 100%; height: 100%; min-height: 59px; color: #a33b17; } .ds-event-copy { display: grid; gap: 4px; padding-block: 8px; overflow-wrap: anywhere; font-size: 14px; } .ds-event-copy span { font-size: 11px; color: #536071; } .ds-exception { display: inline-block; margin-left: 8px; font: 600 10px ui-monospace, \"Cascadia Mono\", \"SFMono-Regular\", Consolas, monospace; color: #a33b17; } .ds-event-time { color: #536071; font: 11px ui-monospace, \"Cascadia Mono\", \"SFMono-Regular\", Consolas, monospace; } .ds-event-amount { color: #a33b17; font: 630 14px ui-monospace, \"Cascadia Mono\", \"SFMono-Regular\", Consolas, monospace; white-space: nowrap; } .ds-record-link { display: inline-grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 5px; color: #234fa0; background: transparent; cursor: pointer; } .ds-record-link:hover { background: #e4ecfb; } .ds-record-link:focus-visible { outline: 2px solid #3469be; outline-offset: 3px; } .ds-event-time { grid-area: time; } .ds-trace { grid-area: trace; } .ds-event-copy { grid-area: copy; } .ds-event-amount { grid-area: amount; } .ds-record-link { grid-area: action; } @media (max-width: 700px) { .ds-event { grid-template-columns: 32px 12px minmax(0, 1fr) auto 24px; gap: 4px; padding-inline: 0; } .ds-event::before { content: \"\"; grid-area: trace; align-self: stretch; justify-self: center; width: 1px; background: #d6dce4; } .ds-event::after { content: \"\"; grid-area: trace; justify-self: center; width: 7px; height: 7px; border-radius: 50%; background: #a33b17; } .ds-trace { display: none; } .ds-event-copy { font-size: 12px; } .ds-event-amount { font-size: 11px; } .ds-record-link { width: 24px; } .ds-exception { display: block; margin: 3px 0 0; } }"
+    },
+    {
+      "name": "Decision rail",
+      "kind": "card",
+      "refersTo": "decision-rail",
+      "description": "Shows the finding and its certainty alongside the reconstruction.",
+      "html": "<aside class=\"ds-rail\"><h3 class=\"ds-rail-heading\">Findings &amp; resolution</h3><span class=\"ds-certainty\">Confirmed finding</span><h4 class=\"ds-finding-title\">Duplicate charge confirmed</h4><p class=\"ds-finding-detail\">Two completed charges each match the order total. The later capture is refundable.</p></aside>",
+      "css": ".ds-rail { background: #f3f5f8; border-left: 1px solid #d6dce4; padding: 26px 2.5vw 28px; color: #172943; font-family: \"Inter Variable\", Inter, system-ui, sans-serif; } .ds-rail-heading { margin: 0 0 17px; font: 650 17px/1.3 \"Inter Variable\", sans-serif; } .ds-certainty { display: block; font-size: 10px; font-weight: 690; margin: 1px 0 6px; color: #a33b17; } .ds-finding-title { margin: 0; font-size: 20px; font-weight: 680; line-height: 1.3; letter-spacing: -.02em; } .ds-finding-detail { margin: 6px 0 0; color: #536071; font-size: 12px; line-height: 1.55; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Transaction Tape",
+    "overview": "Resolve reconstructs an order across four sources on a shared UTC chronology. A horizontal triage strip leads to a navy case masthead, a white ruled reconstruction, and a separate decision rail.",
+    "keyCharacteristics": [
+      "The masthead pairs case identity and status with the reconciled totals.",
+      "Four desktop source tracks make events easy to compare against a shared time axis.",
+      "Rust orange marks excess payment and the record that explains it."
+    ],
+    "dos": [
+      "Do keep source labels and exact record links visible as the reconstruction adapts.",
+      "Do carry the amount and target into the review confirmation and the outcome into the audit trail."
+    ],
+    "donts": [
+      "Don't rely on color alone to identify a status, source, or finding."
+    ]
+  }
+}
