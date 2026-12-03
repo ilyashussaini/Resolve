@@ -47,3 +47,20 @@ Use a dedicated Stripe sandbox. Resolve accepts a server-side test secret starti
 - This demo models registered, single-currency, immediately captured card payments. It uses the related charge balance transaction's creation time as evidence of posting. Ties, absent posting evidence, different checkout obligations and disputed charges do not qualify for an executable duplicate refund. The seed command registers the complete set of intents for the demo checkout. Unregistered payments elsewhere in the Stripe account are outside the investigation.
 
 To return to the credential-free demo, stop the listener, clear the four variables in your shell and run `docker compose up -d --force-recreate app`. Previously registered Stripe cases need the same sandbox credentials to refresh.
+
+## Native Stripe acceptance record
+
+On December 2, 2026 (Pacific time), the reviewer approved the duplicate payment on synthetic order `ORD-20001` in Microsoft Edge. Resolve and the Stripe sandbox API agreed on the outcome.
+
+| Evidence | Verified result |
+| --- | --- |
+| Captures | Two successful test-mode charges of $129.00 USD each |
+| Original charge | `ch_3UiRIi4G2Nn2Zqmw0HzvCPXu` succeeded and remains unrefunded |
+| Refunded charge | `ch_3UiRIi4G2Nn2Zqmw1B5kY0nE` on `pi_3UiRIi4G2Nn2Zqmw1NwqNBR0` |
+| Stripe receipt | `re_3UiRIi4G2Nn2Zqmw1x4XMBY0` succeeded for 12,900 USD cents |
+| Resolve audit | One approval by `reviewer` for proposal `5339064eca84b7ce5a3cfa7e` at 2026-12-03 04:21:08 UTC, with three evidence records and outcome `stripe_refunded` |
+| Reconciled totals | $258.00 captured, $129.00 refunded, $129.00 net collected, $0.00 excess |
+
+The Codex in-app browser returned HTTP 401 for the approval. Microsoft Edge worked with the same credentials, as reported by the reviewer. The underlying browser issue remains unconfirmed.
+
+Stripe CLI 1.55.17 forwarded a signed sandbox `payment_intent.created` event, `evt_3UiRZR4G2Nn2Zqmw0Nv7rFNk`, for a separate unconfirmed intent. A temporary loopback app instance used the listener's signing secret and the existing database. The original delivery and an immediate replay of the same body and signature both returned HTTP 200. The webhook table contained one row for the event after each delivery. The probe intent received zero funds and was canceled. This verified native signature acceptance and event deduplication. The registered-order refund webhook path is covered by the PostgreSQL regression suite.
