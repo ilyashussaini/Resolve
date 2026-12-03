@@ -226,3 +226,5 @@ node_modules/
 playwright-report/
 test-results/
 .impeccable/review/
+
+.env.*

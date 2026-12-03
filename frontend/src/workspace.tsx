@@ -3,7 +3,7 @@ import { AlertTriangle, ArrowUpRight, Check, CircleHelp, ClipboardCheck, RotateC
 import { AuditTrail, outcomeNames, SourceRecords, Timeline } from "./evidence";
 import {
   type Case, type Decision, type Finding, type Proposal,
-  day, money, request, sourceNames, statusClass,
+  day, money, request, RequestError, sourceNames, statusClass,
 } from "./model";
 
 const tabs = ["Timeline", "Source records", "Audit trail"] as const;
@@ -76,6 +76,8 @@ export function CaseWorkspace({ data, onReviewed }: { data: Case; onReviewed: ()
 function ReviewPanel({ data, onReviewed, openRecord, showAudit }: {
   data: Case; onReviewed: () => void; openRecord: (ref: string) => void; showAudit: () => void;
 }) {
+  const [review, setReview] = useState<{ action: Decision | "reconcile"; proposal: Proposal } | null>(null);
+  const stripe = data.payment_source === "stripe_test";
   return <aside className="review-panel" aria-labelledby="review-heading">
     <div className="section-head"><div><h2 id="review-heading" tabIndex={-1}>Findings &amp; resolution</h2></div></div>
     {!data.findings.length && !data.audit.length && <div className="clear-case">
@@ -87,20 +89,26 @@ function ReviewPanel({ data, onReviewed, openRecord, showAudit }: {
       const reviewed = data.audit.some((review) => review.finding.proposal.id === proposal?.id);
       return <div className="finding" key={item.code}>
         <FindingSummary item={item} openRecord={openRecord} />
-        {proposal && !reviewed && <Recommendation proposal={proposal} orderId={data.order_id}
-          onReviewed={() => { onReviewed(); showAudit(); }} />}
+        {proposal && !reviewed && <Recommendation proposal={proposal} stripe={stripe}
+          onDecision={(action) => setReview({ action, proposal })} />}
       </div>;
     })}
     {data.audit.map((audit) => <div className="reviewed-note" key={audit.finding.proposal.id}>
       <ClipboardCheck size={20} aria-hidden="true" />
       <div><h3>{outcomeNames[audit.outcome]}</h3><p>{audit.finding.proposal.title}</p>
+        {audit.outcome === "pending" && <button className="button" onClick={() => setReview({
+          action: "reconcile", proposal: audit.finding.proposal,
+        })}>Reconcile refund</button>}
         <button className="text-button" onClick={showAudit}>View audit trail <ArrowUpRight size={13} aria-hidden="true" /></button>
       </div>
     </div>)}
     <div className="integration">
       <h3>Connected sources</h3>
-      <ul>{Object.entries(sourceNames).map(([source, name]) => <li key={source}><span><i />{name}</span><small>Simulated</small></li>)}</ul>
+      <ul>{Object.entries(sourceNames).map(([source, name]) => <li key={source}><span><i />{name}</span>
+        <small>{stripe && source === "payments" ? "Stripe test mode" : "Simulated"}</small></li>)}</ul>
     </div>
+    {review && <ReviewDialog {...review} data={data} onClose={() => setReview(null)}
+      onRefresh={onReviewed} onSaved={() => { onReviewed(); showAudit(); }} />}
   </aside>;
 }
 
@@ -121,43 +129,11 @@ function FindingSummary({ item, openRecord }: { item: Finding; openRecord: (ref:
   </>;
 }
 
-function Recommendation({ proposal, orderId, onReviewed }: {
-  proposal: Proposal; orderId: string; onReviewed: () => void;
+function Recommendation({ proposal, stripe, onDecision }: {
+  proposal: Proposal; stripe: boolean; onDecision: (decision: Decision) => void;
 }) {
-  const [decision, setDecision] = useState<Decision | null>(null);
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState("");
-  const dialog = useRef<HTMLDialogElement>(null);
   const isRefund = proposal.mode === "refund";
   const Symbol = isRefund ? RotateCcw : Workflow;
-
-  useEffect(() => {
-    if (decision && dialog.current && !dialog.current.open) {
-      dialog.current.showModal();
-      dialog.current.querySelector("textarea")?.focus();
-    }
-  }, [decision]);
-
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!decision || pending) return;
-    const form = new FormData(event.currentTarget);
-    setPending(true);
-    setError("");
-    try {
-      await request(`/api/cases/${orderId}/reviews/${proposal.id}`, {
-        method: "PUT", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ decision, actor: form.get("actor"), reason: form.get("reason") }),
-      });
-      dialog.current?.close();
-      onReviewed();
-    } catch (failure) {
-      setError(failure instanceof Error ? failure.message : "The review could not be saved.");
-    } finally {
-      setPending(false);
-    }
-  }
-
   return <section className="recommendation">
     <h4>Recommended action</h4>
     <div className="action-title"><span className="action-icon"><Symbol size={17} aria-hidden="true" /></span><h3>{proposal.title}</h3></div>
@@ -166,24 +142,74 @@ function Recommendation({ proposal, orderId, onReviewed }: {
         <div><dt>Charge</dt><dd>{proposal.target}</dd></div></dl>
       : <p>Approval records a manual follow-up for this case.</p>}
     <div className="actions">
-      <button className="button primary" onClick={() => setDecision("approve")}><Check size={16} aria-hidden="true" /> Approve</button>
-      <button className="button" onClick={() => setDecision("reject")}>Reject</button>
+      <button className="button primary" onClick={() => onDecision("approve")}><Check size={16} aria-hidden="true" /> Approve</button>
+      <button className="button" onClick={() => onDecision("reject")}>Reject</button>
     </div>
-    <p className="action-context">{isRefund ? "Approval issues a simulated refund." : "The review decision is saved to the audit trail."}</p>
-    <dialog ref={dialog} aria-labelledby={`review-${proposal.id}`} onClose={() => { setDecision(null); setError(""); }}
-      onCancel={(event) => { if (pending) event.preventDefault(); }}>
-      {decision && <form onSubmit={submit}>
-        <h2 id={`review-${proposal.id}`}>{decision === "approve" ? "Approve resolution" : "Reject resolution"}</h2>
-        <p>{proposal.title}{isRefund && ` · ${money(proposal.amount, proposal.currency)} · ${proposal.target}`}</p>
-        <label>Reviewer<input name="actor" defaultValue="Demo reviewer" maxLength={80} required /></label>
-        <label>Review reason<textarea name="reason" required maxLength={500} rows={3}
-          placeholder="Summarize the evidence for your decision" /></label>
-        {error && <p role="alert" className="form-error">{error}</p>}
-        <div className="dialog-actions">
-          <button className="button" type="button" disabled={pending} onClick={() => dialog.current?.close()}>Cancel</button>
-          <button className="button primary" disabled={pending}>{pending ? "Saving…" : decision === "approve" ? "Confirm approval" : "Confirm rejection"}</button>
-        </div>
-      </form>}
-    </dialog>
+    {isRefund && <p className="action-context">{stripe ? "Approval submits a refund to Stripe test mode." : "Approval issues a simulated refund."}</p>}
   </section>;
+}
+
+function ReviewDialog({ action, proposal, data, onClose, onRefresh, onSaved }: {
+  action: Decision | "reconcile"; proposal: Proposal; data: Case;
+  onClose: () => void; onRefresh: () => void; onSaved: () => void;
+}) {
+  const [pending, setPending] = useState(false);
+  const [stale, setStale] = useState(false);
+  const [error, setError] = useState("");
+  const dialog = useRef<HTMLDialogElement>(null);
+  const reconcile = action === "reconcile";
+  const demo = data.demo_login && data.payment_source === "simulated";
+  const confirm = reconcile ? "Reconcile refund" : action === "approve" ? "Confirm approval" : "Confirm rejection";
+
+  useEffect(() => {
+    dialog.current?.showModal();
+    dialog.current?.querySelector<HTMLElement>(demo ? "textarea" : "input")?.focus();
+  }, [demo]);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending || stale) return;
+    const form = new FormData(event.currentTarget);
+    setPending(true);
+    setError("");
+    try {
+      const credentials = btoa(`${form.get("username")}:${form.get("password")}`);
+      const path = `/api/cases/${data.order_id}/reviews/${proposal.id}`;
+      await request(reconcile ? path + "/reconcile" : path, {
+        method: reconcile ? "POST" : "PUT",
+        headers: { Authorization: `Basic ${credentials}`, "Content-Type": "application/json" },
+        body: reconcile ? undefined : JSON.stringify({ decision: action, reason: form.get("reason") }),
+      });
+      dialog.current?.close();
+      onSaved();
+    } catch (failure) {
+      setStale(failure instanceof RequestError && failure.status === 409);
+      setError(failure instanceof Error ? failure.message : "The request could not be confirmed.");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return <dialog ref={dialog} aria-labelledby="review-title" aria-describedby="review-summary"
+    onClose={onClose} onCancel={(event) => { if (pending) event.preventDefault(); }}>
+    <form onSubmit={submit}>
+      <h2 id="review-title">{reconcile ? "Reconcile Stripe test refund" : action === "approve" ? "Approve resolution" : "Reject resolution"}</h2>
+      <p id="review-summary">{proposal.title}{proposal.mode === "refund" && ` · ${money(proposal.amount, proposal.currency)} ${proposal.currency} · ${proposal.target}`}</p>
+      {data.payment_source === "stripe_test" && <p>{reconcile
+        ? "Check the approved request with Stripe and retry it if eligible."
+        : action === "approve" && proposal.mode === "refund" ? "Confirming submits this refund to Stripe test mode." : "Stripe test-mode evidence."}</p>}
+      {demo && <p>Local demo sign-in uses <code>demo</code> for both fields.</p>}
+      <label>Reviewer username<input name="username" autoComplete="username" defaultValue={demo ? "demo" : ""} required /></label>
+      <label>Reviewer password<input name="password" type="password" autoComplete="current-password" defaultValue={demo ? "demo" : ""} required /></label>
+      {!reconcile && <label>Review reason<textarea name="reason" required maxLength={500} rows={3}
+        placeholder="Summarize the evidence for your decision" /></label>}
+      {error && <p role="alert" className="form-error">{error}</p>}
+      <div className="dialog-actions">
+        <button className="button" type="button" disabled={pending} onClick={() => dialog.current?.close()}>Cancel</button>
+        {stale
+          ? <button className="button primary" type="button" onClick={() => { dialog.current?.close(); onRefresh(); }}>Refresh case evidence</button>
+          : <button className="button primary" disabled={pending}>{pending ? "Checking…" : confirm}</button>}
+      </div>
+    </form>
+  </dialog>;
 }

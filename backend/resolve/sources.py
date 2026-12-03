@@ -6,6 +6,8 @@ from typing import Literal, Protocol
 
 from psycopg.types.json import Jsonb
 
+from .fixtures import RECORDS
+
 Source = Literal["orders", "payments", "inventory", "shipping"]
 SOURCES = ("orders", "payments", "inventory", "shipping")
 
@@ -43,6 +45,44 @@ def insert_record(db, source, raw):
     )
 
 
+def install_source_guards(db):
+    # Coordinate direct SQL writes, provider refreshes and simulation writes with review_case's order lock.
+    db.execute("""
+        CREATE OR REPLACE FUNCTION lock_source_order() RETURNS trigger LANGUAGE plpgsql AS $$
+        DECLARE owner text;
+        BEGIN
+            IF TG_OP = 'UPDATE' AND (OLD.order_id, OLD.record_id, OLD.source)
+                                    <> (NEW.order_id, NEW.record_id, NEW.source) THEN
+                RAISE EXCEPTION 'Source record identity cannot be reassigned';
+            END IF;
+            IF TG_OP = 'DELETE' THEN owner := OLD.order_id; ELSE owner := NEW.order_id; END IF;
+            IF COALESCE(NEW.source, OLD.source) <> 'orders' THEN
+                PERFORM 1 FROM source_record WHERE source = 'orders' AND record_id = owner FOR UPDATE;
+                IF NOT FOUND THEN RAISE EXCEPTION 'Missing parent order'; END IF;
+            END IF;
+            IF TG_OP = 'DELETE' THEN RETURN OLD; END IF;
+            RETURN NEW;
+        END $$
+    """)
+    db.execute("""
+        CREATE OR REPLACE TRIGGER lock_source_order
+        BEFORE INSERT OR UPDATE OR DELETE ON source_record
+        FOR EACH ROW EXECUTE FUNCTION lock_source_order()
+    """)
+    # Upgrade only exact original fixtures. Preserve source edits and the evidence behind historic decisions.
+    added = {"captured_at", "obligation_id", "payment_identity"}
+    for source in ("orders", "payments"):
+        for row in RECORDS[source]:
+            legacy = {key: value for key, value in row.items() if key not in added}
+            if legacy != row:
+                db.execute("""
+                    UPDATE source_record SET payload = %s
+                    WHERE source = %s AND record_id = %s AND payload = %s AND NOT EXISTS (
+                        SELECT 1 FROM case_review WHERE order_id = source_record.order_id
+                    )
+                """, (Jsonb(row), source, record_id(source, row), Jsonb(legacy)))
+
+
 @dataclass(frozen=True)
 class Payment:
     id: str
@@ -52,6 +92,9 @@ class Payment:
     currency: str
     at: datetime
     charge_id: str | None
+    captured_at: datetime | None
+    identity: str | None
+    obligation: str | None
 
 class PaymentAdapter(Protocol):
     def normalize(self, raw: dict) -> Payment: ...
@@ -67,8 +110,11 @@ class SimulatedPayments:
             raise ValueError("Unknown payment kind")
         state = {"succeeded": "completed", "failed": "failed", "processing": "pending",
                  "canceled": "failed"}[raw["state"]]
+        captured = raw.get("captured_at") if kind == "charge" and state == "completed" else None
+        captured_at = utc(captured) if captured else None
         return Payment(raw["payment_id"], kind, state, cents, raw["currency_code"].upper(),
-                       utc(raw["updated_at"]), raw.get("charge_id"))
+                       captured_at or utc(raw.get("occurred_at") or raw["updated_at"]), raw.get("charge_id"),
+                       captured_at, raw.get("payment_identity"), raw.get("obligation_id"))
 
     def refund(self, db, order_id, proposal, now):
         # The proposal digest is the simulator's idempotency key and receipt ID.

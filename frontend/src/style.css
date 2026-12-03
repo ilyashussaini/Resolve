@@ -148,7 +148,7 @@ h1 { font-size: clamp(33px, 3.5vw, 51px); line-height: 1; font-weight: 690; lett
 .action-icon { background: var(--selection); }
 .action-data > div { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; border-bottom: 1px solid var(--line); padding: 7px 0; font-size: 11px; }
 .action-data dt { color: var(--muted); }
-.action-data dd { font: 650 12px var(--mono); }
+.action-data dd { font: 650 12px var(--mono); overflow-wrap: anywhere; }
 .actions { display: flex; gap: 8px; margin-top: 13px; }
 .button { min-height: 36px; padding: 6px 12px; background: var(--paper); border: 1px solid #c9d4cc; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 650; }
 .button:hover { background: var(--selection); }
@@ -187,6 +187,7 @@ dialog p { margin: 6px 0 15px; color: var(--muted); font-size: 13px; }
 dialog label { display: grid; gap: 6px; margin-top: 14px; font-size: 12px; font-weight: 660; }
 dialog input, dialog textarea { width: 100%; border: 1px solid var(--line); background: white; color: var(--ink); padding: 9px; font-size: 13px; font-weight: 450; }
 dialog textarea { resize: vertical; }
+dialog p, .evidence-links .text-button { overflow-wrap: anywhere; }
 dialog .form-error { color: #8a301a; }
 .dialog-actions { display: flex; justify-content: end; gap: 7px; margin-top: 18px; }
 

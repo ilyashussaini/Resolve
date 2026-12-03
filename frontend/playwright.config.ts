@@ -9,7 +9,8 @@ export default defineConfig({
     viewport: { width: 1440, height: 960 },
     baseURL: process.env.RESOLVE_URL ?? "http://127.0.0.1:8000",
     channel: process.env.PLAYWRIGHT_CHANNEL || undefined,
-    trace: "retain-on-failure",
-    screenshot: "only-on-failure",
+    // Review dialogs and request headers can contain credentials.
+    trace: "off",
+    screenshot: "off",
   },
 });

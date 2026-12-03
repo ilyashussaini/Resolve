@@ -59,6 +59,12 @@ test("searches, inspects the duplicate charge, and approves exactly one refund",
   const dialog = page.getByRole("dialog", { name: "Approve resolution" });
   await expect(dialog).toContainText("$129.00");
   await dialog.getByRole("textbox", { name: "Review reason" }).fill("Both captures settled. Refund the later charge.");
+  await dialog.getByLabel("Reviewer password").fill("incorrect-demo-password");
+  const denied = page.waitForResponse(response => response.request().method() === "PUT" && response.url().includes("/reviews/"));
+  await dialog.getByRole("button", { name: "Confirm approval" }).click();
+  expect((await denied).status()).toBe(401);
+  await expect(dialog.getByRole("alert")).toBeVisible();
+  await dialog.getByLabel("Reviewer password").fill("demo");
   await dialog.getByRole("button", { name: "Confirm approval" }).click();
   await expect(page.getByRole("tabpanel").getByRole("heading", { name: "Simulated refund executed" })).toBeVisible();
   await expect(page.getByRole("tabpanel")).toContainText("Both captures settled.");
@@ -69,6 +75,38 @@ test("searches, inspects the duplicate charge, and approves exactly one refund",
   await expect(page.getByText("Refund completed", { exact: true })).toHaveCount(1);
   await expect(page.getByRole("button", { name: "Approve", exact: true })).toHaveCount(0);
   expect(errors).toEqual([]);
+});
+
+test("stale evidence requires a refresh and a new review", async ({ page, request }) => {
+  const source = await request.get("/api/cases/ORD-10482");
+  const current = await source.json();
+  // Use the recorded pre-refund proposal if an earlier test has already resolved the case.
+  const finding = current.audit[0]?.finding ?? current.findings[0];
+  const original = { ...current, findings: [finding], audit: [], status: "Needs review", payment_source: "stripe_test", demo_login: false };
+  let changed = false;
+  let submissions = 0;
+  await page.route("**/api/cases/ORD-10482", route => route.fulfill({ json: changed
+    ? { ...original, findings: [], status: "Healthy" } : original }));
+  await page.route("**/api/cases/ORD-10482/reviews/*", route => {
+    changed = true;
+    submissions++;
+    return route.fulfill({ status: 409, json: { detail: "Source evidence changed. Review the refreshed case." } });
+  });
+  await page.goto("/?order=ORD-10482");
+  await page.getByRole("button", { name: "Approve", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("Stripe test mode");
+  await expect(dialog.getByLabel("Reviewer username")).toHaveValue("");
+  await expect(dialog.getByLabel("Reviewer password")).toHaveValue("");
+  await dialog.getByLabel("Reviewer username").fill("test-reviewer");
+  await dialog.getByLabel("Reviewer password").fill("test-placeholder");
+  await dialog.getByLabel("Review reason").fill("Compare both captures.");
+  await dialog.getByRole("button", { name: "Confirm approval" }).click();
+  await expect(dialog.getByRole("alert")).toContainText("Source evidence changed");
+  await expect(dialog.getByRole("button", { name: "Confirm approval" })).toHaveCount(0);
+  await dialog.getByRole("button", { name: "Refresh case evidence" }).click();
+  await expect(page.getByRole("heading", { name: "No discrepancies" })).toBeVisible();
+  expect(submissions).toBe(1);
 });
 
 test("records a manual approval, rejects uncertain delivery, and shows healthy controls", async ({ page }) => {
@@ -104,4 +142,34 @@ test("renders the complete case and source navigation on a phone viewport", asyn
   await capture(page, "mobile");
   await page.getByRole("button", { name: "Inspect Refund completed from Payments" }).click();
   await expect(page.locator("details[open]").filter({ hasText: "REF-491" })).toBeVisible();
+});
+
+test("pending Stripe approval reconciles through the existing audit entry", async ({ page, request }) => {
+  const current = await (await request.get("/api/cases/ORD-10482")).json();
+  const finding = current.audit[0]?.finding ?? current.findings[0];
+  const review = { at: "2025-03-12T10:00:00Z", actor: "Test reviewer", reason: "Both charges captured",
+    decision: "approve", finding, outcome: "pending", receipt: "", evidence_snapshot: {} };
+  await page.route("**/api/cases/ORD-10482", route => route.fulfill({ json: {
+    ...current, payment_source: "stripe_test", demo_login: false, audit: [review], findings: [finding],
+  } }));
+  let calls = 0;
+  await page.route("**/reviews/*/reconcile", route => {
+    expect(route.request().method()).toBe("POST");
+    expect(Boolean(route.request().headers().authorization)).toBe(true);
+    calls++;
+    review.outcome = "stripe_refunded";
+    review.receipt = "re_browser_fixture";
+    return route.fulfill({ json: review });
+  });
+  await page.goto("/?order=ORD-10482");
+  await expect(page.getByRole("button", { name: "Approve", exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Reconcile refund" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Reviewer username").fill("test-reviewer");
+  await dialog.getByLabel("Reviewer password").fill("test-placeholder");
+  await dialog.getByRole("button", { name: "Reconcile refund" }).click();
+  await expect(page.getByRole("tabpanel")).toContainText("Stripe test refund confirmed");
+  await expect(page.getByRole("tabpanel")).toContainText("re_browser_fixture");
+  await expect(page.getByRole("button", { name: "Reconcile refund" })).toHaveCount(0);
+  expect(calls).toBe(1);
 });

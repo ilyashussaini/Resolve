@@ -10,7 +10,7 @@ from psycopg.conninfo import make_conninfo
 from resolve.app import create_app
 
 
-class PostgresWorkflowTests(TestCase):
+class WorkflowDatabase(TestCase):
     def setUp(self):
         url = os.environ["DATABASE_URL"]
         schema = f"test_{uuid4().hex}"
@@ -24,7 +24,8 @@ class PostgresWorkflowTests(TestCase):
 
         self.addCleanup(drop_schema)
         self.test_url = make_conninfo(url, options=f"-c search_path={schema}")
-        self.client = self.enterContext(TestClient(create_app(self.test_url)))
+        self.client = self.enterContext(TestClient(create_app(self.test_url, getattr(self, 'provider', None))))
+        self.client.auth = ('demo', 'demo')
 
     def case(self, order_id):
         response = self.client.get(f"/api/cases/{order_id}")
@@ -35,10 +36,12 @@ class PostgresWorkflowTests(TestCase):
         proposal = self.case(order_id)["findings"][0]["proposal"]
         return f"/api/cases/{order_id}/reviews/{proposal['id']}"
 
+
+class PostgresWorkflowTests(WorkflowDatabase):
     def test_concurrent_approval_refunds_once_and_preserves_audit(self):
         order_id = "ORD-10482"
         url = self.review_url(order_id)
-        approval = {"decision": "approve", "actor": "Demo reviewer", "reason": "Two settled captures"}
+        approval = {"decision": "approve", "reason": "Two settled captures"}
         with ThreadPoolExecutor(max_workers=4) as pool:
             results = list(pool.map(lambda _: self.client.put(url, json=approval), range(4)))
         for result in results:
@@ -65,7 +68,7 @@ class PostgresWorkflowTests(TestCase):
             with self.subTest(order=order_id):
                 before = self.case(order_id)
                 url = self.review_url(order_id)
-                response = self.client.put(url, json={"decision": decision, "actor": "Demo reviewer",
+                response = self.client.put(url, json={"decision": decision,
                                                      "reason": "Reviewed source evidence"})
                 self.assertEqual(response.status_code, 200, response.text)
                 self.assertEqual(response.json()["outcome"], outcome)
@@ -80,7 +83,7 @@ class PostgresWorkflowTests(TestCase):
         with connect(self.test_url) as db:
             db.execute("""UPDATE source_record SET payload = jsonb_set(payload, '{state}', '"failed"')
                           WHERE source = 'payments' AND record_id = 'PAY-89204'""")
-        result = self.client.put(url, json={"decision": "approve", "actor": "Demo reviewer",
+        result = self.client.put(url, json={"decision": "approve",
                                            "reason": "Old duplicate proposal"})
         self.assertEqual(result.status_code, 409)
         self.assertEqual(self.case(order_id)["audit"], [])

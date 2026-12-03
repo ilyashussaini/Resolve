@@ -10,6 +10,8 @@ def at(time, day=DAY):
 def charge(order, payment, cents, time, state="succeeded"):
     return {
         "order_id": order, "payment_id": payment, "kind": "charge", "state": state,
+        "payment_identity": f"ATTEMPT-{payment}", "obligation_id": f"CHECKOUT-{order}",
+        "captured_at": at(time) if state == "succeeded" else None,
         "value_minor": cents, "currency_code": "usd", "updated_at": at(time),
     }
 
@@ -32,28 +34,33 @@ RECORDS = {
     "orders": [
         {
             "order_id": "ORD-10482", "buyer": "Maya Chen", "item": "Studio Desk Lamp",
+            "obligation_id": "CHECKOUT-ORD-10482",
             "total_cents": 12900, "currency": "USD", "placed_at": at("09:14"),
             "state": "in_fulfillment", "updated_at": at("09:18"),
         },
         {
             "order_id": "ORD-10483", "buyer": "Jordan Ellis", "item": "Transit Carryall",
+            "obligation_id": "CHECKOUT-ORD-10483",
             "total_cents": 8450, "currency": "USD", "placed_at": at("10:02"),
             "state": "paid", "updated_at": at("10:03"),
         },
         {
             "order_id": "ORD-10484", "buyer": "Alex Morgan", "item": "Archive Shelf",
+            "obligation_id": "CHECKOUT-ORD-10484",
             "total_cents": 21200, "currency": "USD", "placed_at": at("11:01"),
             "state": "shipped", "updated_at": at("11:20"), "tracking": "MDP-702184",
             "delivery_state": "exception", "delivery_updated_at": at("14:25", "2025-03-13"),
         },
         {
             "order_id": "ORD-10485", "buyer": "Sam Rivera", "item": "Weekender Kit",
+            "obligation_id": "CHECKOUT-ORD-10485",
             "total_cents": 6600, "currency": "USD", "placed_at": at("12:00"),
             "state": "shipped", "updated_at": at("12:30"), "tracking": "MDP-702185",
             "delivery_state": "delivered", "delivery_updated_at": at("13:00", "2025-03-13"),
         },
         {
             "order_id": "ORD-10486", "buyer": "Riley Brooks", "item": "Field Notebook Set",
+            "obligation_id": "CHECKOUT-ORD-10486",
             "total_cents": 3200, "currency": "USD", "placed_at": at("12:42"),
             "state": "in_fulfillment", "updated_at": at("12:50"),
         },
