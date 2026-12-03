@@ -223,6 +223,7 @@ __marimo__/
 .streamlit/secrets.toml
 
 node_modules/
+frontend/dist-demo/
 playwright-report/
 test-results/
 .impeccable/review/

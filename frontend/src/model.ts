@@ -1,3 +1,7 @@
+import { demoRequest } from "./demo";
+
+export const publicDemo = import.meta.env.MODE === "demo";
+
 export const sourceNames = {
   orders: "Order system",
   payments: "Payments",
@@ -75,6 +79,7 @@ export class RequestError extends Error {
 }
 
 export async function request<T>(path: string, options?: RequestInit): Promise<T> {
+  if (publicDemo) return demoRequest<T>(path, options);
   const response = await fetch(path, options);
   if (!response.ok) {
     const body = await response.json().catch(() => null);

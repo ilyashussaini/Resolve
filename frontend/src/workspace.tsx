@@ -3,7 +3,7 @@ import { AlertTriangle, ArrowUpRight, Check, CircleHelp, ClipboardCheck, RotateC
 import { AuditTrail, outcomeNames, SourceRecords, Timeline } from "./evidence";
 import {
   type Case, type Decision, type Finding, type Proposal,
-  day, money, request, RequestError, sourceNames, statusClass,
+  day, money, publicDemo, request, RequestError, sourceNames, statusClass,
 } from "./model";
 
 const tabs = ["Timeline", "Source records", "Audit trail"] as const;
@@ -90,7 +90,7 @@ function ReviewPanel({ data, onReviewed, openRecord, showAudit }: {
       const reviewed = data.audit.some((review) => review.finding.proposal.id === proposal?.id);
       return <div className="finding" key={item.code}>
         <FindingSummary item={item} openRecord={openRecord} />
-        {proposal && !reviewed && !(stripe && reserved && proposal.mode === "refund") && <Recommendation proposal={proposal} stripe={stripe}
+        {proposal && !reviewed && !((publicDemo || stripe) && reserved && proposal.mode === "refund") && <Recommendation proposal={proposal} stripe={stripe}
           onDecision={(action) => setReview({ action, proposal })} />}
       </div>;
     })}
@@ -99,8 +99,8 @@ function ReviewPanel({ data, onReviewed, openRecord, showAudit }: {
       <div><h3>{outcomeNames[audit.outcome]}</h3><p>{audit.finding.proposal.title}</p>
         {audit.outcome === "operator_investigation" && <>
           <p>{audit.investigation_reason}</p>
-          <p>Replacement refunds are blocked. Check the provider receipt against the approved charge and amount.</p>
-          <button className="button" onClick={() => setReview({ action: "inspect", proposal: audit.finding.proposal })}>Check provider evidence</button>
+          <p>{publicDemo ? "Replacement refunds are blocked while the receipt is unverified. Review the simulated approval evidence and record what is missing." : "Replacement refunds are blocked. Check the provider receipt against the approved charge and amount."}</p>
+          <button className="button" onClick={() => setReview({ action: "inspect", proposal: audit.finding.proposal })}>{publicDemo ? "Record simulated evidence check" : "Check provider evidence"}</button>
         </>}
         {audit.outcome === "pending" && <button className="button" onClick={() => setReview({
           action: "reconcile", proposal: audit.finding.proposal,
@@ -170,7 +170,7 @@ function ReviewDialog({ action, proposal, data, onClose, onRefresh, onSaved }: {
 
   useEffect(() => {
     dialog.current?.showModal();
-    dialog.current?.querySelector<HTMLElement>(demo ? "textarea" : "input")?.focus();
+    dialog.current?.querySelector<HTMLElement>(publicDemo || demo ? "textarea" : "input")?.focus();
   }, [demo]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -180,11 +180,12 @@ function ReviewDialog({ action, proposal, data, onClose, onRefresh, onSaved }: {
     setPending(true);
     setError("");
     try {
-      const credentials = btoa(`${form.get("username")}:${form.get("password")}`);
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      if (!publicDemo) headers.Authorization = `Basic ${btoa(`${form.get("username")}:${form.get("password")}`)}`;
       const path = `/api/cases/${data.order_id}/reviews/${proposal.id}`;
       await request(reconcile ? path + "/reconcile" : path, {
         method: reconcile ? "POST" : "PUT",
-        headers: { Authorization: `Basic ${credentials}`, "Content-Type": "application/json" },
+        headers,
         body: inspect ? JSON.stringify({ reason: form.get("reason") }) : reconcile ? undefined : JSON.stringify({ decision: action, reason: form.get("reason") }),
       });
       dialog.current?.close();
@@ -200,14 +201,17 @@ function ReviewDialog({ action, proposal, data, onClose, onRefresh, onSaved }: {
   return <dialog ref={dialog} aria-labelledby="review-title" aria-describedby="review-summary"
     onClose={onClose} onCancel={(event) => { if (pending) event.preventDefault(); }}>
     <form onSubmit={submit}>
-      <h2 id="review-title">{inspect ? "Check provider evidence" : reconcile ? "Reconcile Stripe test refund" : action === "approve" ? "Approve resolution" : "Reject resolution"}</h2>
+      <h2 id="review-title">{inspect ? (publicDemo ? "Review simulated refund evidence" : "Check provider evidence") : reconcile ? "Reconcile Stripe test refund" : action === "approve" ? "Approve resolution" : "Reject resolution"}</h2>
       <p id="review-summary">{proposal.title}{proposal.mode === "refund" && ` · ${money(proposal.amount, proposal.currency)} ${proposal.currency} · ${proposal.target}`}</p>
-      {data.payment_source === "stripe_test" && <p>{inspect ? "This check reads the current Stripe evidence and records your observations in the audit trail." : reconcile
+      {publicDemo && <p>Your decision is saved in this browser. All payment records and actions are simulated.</p>}
+      {!publicDemo && data.payment_source === "stripe_test" && <p>{inspect ? "This check reads the current Stripe evidence and records your observations in the audit trail." : reconcile
         ? "Check the approved request with Stripe and retry it if eligible."
         : action === "approve" && proposal.mode === "refund" ? "Confirming submits this refund to Stripe test mode." : "Stripe test-mode evidence."}</p>}
-      {demo && <p>Local demo sign-in uses <code>demo</code> for both fields.</p>}
-      <label>Reviewer username<input name="username" autoComplete="username" defaultValue={demo ? "demo" : ""} required /></label>
-      <label>Reviewer password<input name="password" type="password" autoComplete="current-password" defaultValue={demo ? "demo" : ""} required /></label>
+      {!publicDemo && <>
+        {demo && <p>Local demo sign-in uses <code>demo</code> for both fields.</p>}
+        <label>Reviewer username<input name="username" autoComplete="username" defaultValue={demo ? "demo" : ""} required /></label>
+        <label>Reviewer password<input name="password" type="password" autoComplete="current-password" defaultValue={demo ? "demo" : ""} required /></label>
+      </>}
       {(!reconcile || inspect) && <label>{inspect ? "Investigation notes" : "Review reason"}<textarea name="reason" required maxLength={500} rows={3}
         placeholder="Summarize the evidence for your decision" /></label>}
       {error && <p role="alert" className="form-error">{error}</p>}

@@ -2,8 +2,9 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowRight, ChevronRight, Search } from "lucide-react";
 import { createRoot } from "react-dom/client";
 import "@fontsource-variable/inter";
-import { type Case, type QueueEntry, request, statusClass } from "./model";
+import { type Case, type QueueEntry, publicDemo, request, statusClass } from "./model";
 import { CaseWorkspace } from "./workspace";
+import { resetDemo } from "./demo";
 import "./style.css";
 
 function selectedOrder() {
@@ -111,7 +112,16 @@ function App() {
     <header className="app-bar">
       <div className="brand"><span className="brand-mark"></span>Resolve</div>
       <span className="app-context">Transaction investigations</span>
-      <span className="sandbox">{current?.payment_source === "stripe_test" ? "Stripe test payments" : "Sandbox workspace"}</span>
+      {publicDemo ? <nav className="demo-tools" aria-label="Public demo">
+        <span>Public simulation</span>
+        <a href="https://github.com/ilyashussaini/Resolve">GitHub</a>
+        <button type="button" onClick={() => {
+          if (window.confirm("Reset this demo? Your local decisions and investigation notes will be cleared.")) {
+            resetDemo();
+            window.location.assign(window.location.pathname);
+          }
+        }}>Reset demo</button>
+      </nav> : <span className="sandbox">{current?.payment_source === "stripe_test" ? "Stripe test payments" : "Sandbox workspace"}</span>}
     </header>
     <div className="layout">
       <aside className="queue" aria-label="Investigation queue">

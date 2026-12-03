@@ -3,6 +3,7 @@
 **/node_modules
 **/__pycache__
 **/dist
+**/dist-demo
 **/test-results
 **/playwright-report
 docs

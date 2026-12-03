@@ -1,0 +1,1052 @@
+[
+  {
+    "order_id": "ORD-10482",
+    "buyer": "Maya Chen",
+    "item": "Studio Desk Lamp",
+    "placed_at": "2025-03-12T09:14:00+00:00",
+    "totals": {
+      "currency": "USD",
+      "expected": 12900,
+      "captured": 25800,
+      "refunded": 0,
+      "net": 25800,
+      "excess": 12900
+    },
+    "findings": [
+      {
+        "code": "duplicate_charge",
+        "title": "Duplicate charge confirmed",
+        "detail": "Two distinct payments settled the same checkout obligation in full. The later capture is refundable.",
+        "certainty": "confirmed",
+        "evidence": [
+          "orders:ORD-10482",
+          "payments:PAY-89201",
+          "payments:PAY-89203",
+          "payments:PAY-89204"
+        ],
+        "proposal": {
+          "id": "8611825c1e7c0993a6ef481f",
+          "title": "Refund the duplicate charge",
+          "mode": "refund",
+          "target": "PAY-89204",
+          "amount": 12900,
+          "currency": "USD"
+        }
+      }
+    ],
+    "timeline": [
+      {
+        "source": "orders",
+        "ref": "orders:ORD-10482",
+        "at": "2025-03-12T09:14:00+00:00",
+        "title": "Order placed",
+        "detail": "Studio Desk Lamp",
+        "amount": null
+      },
+      {
+        "source": "payments",
+        "ref": "payments:PAY-89201",
+        "at": "2025-03-12T09:15:00+00:00",
+        "title": "Charge completed",
+        "detail": "",
+        "amount": 12900
+      },
+      {
+        "source": "inventory",
+        "ref": "inventory:INV-62018",
+        "at": "2025-03-12T09:16:00+00:00",
+        "title": "Inventory picked",
+        "detail": "LAMP-STUDIO",
+        "amount": null
+      },
+      {
+        "source": "orders",
+        "ref": "orders:ORD-10482",
+        "at": "2025-03-12T09:18:00+00:00",
+        "title": "Fulfillment started",
+        "detail": "",
+        "amount": null
+      },
+      {
+        "source": "payments",
+        "ref": "payments:PAY-89203",
+        "at": "2025-03-12T09:21:00+00:00",
+        "title": "Charge failed",
+        "detail": "",
+        "amount": 12900
+      },
+      {
+        "source": "payments",
+        "ref": "payments:PAY-89204",
+        "at": "2025-03-12T09:22:00+00:00",
+        "title": "Charge completed",
+        "detail": "",
+        "amount": 12900
+      }
+    ],
+    "sources": {
+      "orders": [
+        {
+          "ref": "orders:ORD-10482",
+          "id": "ORD-10482",
+          "raw": {
+            "order_id": "ORD-10482",
+            "buyer": "Maya Chen",
+            "item": "Studio Desk Lamp",
+            "obligation_id": "CHECKOUT-ORD-10482",
+            "total_cents": 12900,
+            "currency": "USD",
+            "placed_at": "2025-03-12T09:14:00Z",
+            "state": "in_fulfillment",
+            "updated_at": "2025-03-12T09:18:00Z"
+          }
+        }
+      ],
+      "payments": [
+        {
+          "ref": "payments:PAY-89201",
+          "id": "PAY-89201",
+          "raw": {
+            "order_id": "ORD-10482",
+            "payment_id": "PAY-89201",
+            "kind": "charge",
+            "state": "succeeded",
+            "payment_identity": "ATTEMPT-PAY-89201",
+            "obligation_id": "CHECKOUT-ORD-10482",
+            "captured_at": "2025-03-12T09:15:00Z",
+            "value_minor": 12900,
+            "currency_code": "usd",
+            "updated_at": "2025-03-12T09:15:00Z"
+          }
+        },
+        {
+          "ref": "payments:PAY-89204",
+          "id": "PAY-89204",
+          "raw": {
+            "order_id": "ORD-10482",
+            "payment_id": "PAY-89204",
+            "kind": "charge",
+            "state": "succeeded",
+            "payment_identity": "ATTEMPT-PAY-89204",
+            "obligation_id": "CHECKOUT-ORD-10482",
+            "captured_at": "2025-03-12T09:22:00Z",
+            "value_minor": 12900,
+            "currency_code": "usd",
+            "updated_at": "2025-03-12T09:22:00Z"
+          }
+        },
+        {
+          "ref": "payments:PAY-89203",
+          "id": "PAY-89203",
+          "raw": {
+            "order_id": "ORD-10482",
+            "payment_id": "PAY-89203",
+            "kind": "charge",
+            "state": "failed",
+            "payment_identity": "ATTEMPT-PAY-89203",
+            "obligation_id": "CHECKOUT-ORD-10482",
+            "captured_at": null,
+            "value_minor": 12900,
+            "currency_code": "usd",
+            "updated_at": "2025-03-12T09:21:00Z"
+          }
+        }
+      ],
+      "inventory": [
+        {
+          "ref": "inventory:INV-62018",
+          "id": "INV-62018",
+          "raw": {
+            "order_id": "ORD-10482",
+            "reservation_id": "INV-62018",
+            "sku": "LAMP-STUDIO",
+            "units": 1,
+            "allocation_state": "picked",
+            "recorded_at": "2025-03-12T09:16:00Z"
+          }
+        }
+      ],
+      "shipping": []
+    },
+    "payment_source": "simulated",
+    "demo_login": false,
+    "audit": [],
+    "status": "Needs review"
+  },
+  {
+    "order_id": "ORD-10483",
+    "buyer": "Jordan Ellis",
+    "item": "Transit Carryall",
+    "placed_at": "2025-03-12T10:02:00+00:00",
+    "totals": {
+      "currency": "USD",
+      "expected": 8450,
+      "captured": 8450,
+      "refunded": 0,
+      "net": 8450,
+      "excess": 0
+    },
+    "findings": [
+      {
+        "code": "missing_fulfillment",
+        "title": "Paid order missing fulfillment",
+        "detail": "Payment settled over 24 hours ago, with no pick or shipment recorded.",
+        "certainty": "confirmed",
+        "evidence": [
+          "orders:ORD-10483",
+          "payments:PAY-89205",
+          "inventory:INV-62019"
+        ],
+        "proposal": {
+          "id": "57f1702a17e042a07a8ac504",
+          "title": "Escalate to fulfillment operations",
+          "mode": "manual"
+        }
+      }
+    ],
+    "timeline": [
+      {
+        "source": "orders",
+        "ref": "orders:ORD-10483",
+        "at": "2025-03-12T10:02:00+00:00",
+        "title": "Order placed",
+        "detail": "Transit Carryall",
+        "amount": null
+      },
+      {
+        "source": "orders",
+        "ref": "orders:ORD-10483",
+        "at": "2025-03-12T10:03:00+00:00",
+        "title": "Order marked paid",
+        "detail": "",
+        "amount": null
+      },
+      {
+        "source": "payments",
+        "ref": "payments:PAY-89205",
+        "at": "2025-03-12T10:03:00+00:00",
+        "title": "Charge completed",
+        "detail": "",
+        "amount": 8450
+      },
+      {
+        "source": "inventory",
+        "ref": "inventory:INV-62019",
+        "at": "2025-03-12T10:05:00+00:00",
+        "title": "Stock reserved",
+        "detail": "BAG-TRANSIT",
+        "amount": null
+      }
+    ],
+    "sources": {
+      "orders": [
+        {
+          "ref": "orders:ORD-10483",
+          "id": "ORD-10483",
+          "raw": {
+            "order_id": "ORD-10483",
+            "buyer": "Jordan Ellis",
+            "item": "Transit Carryall",
+            "obligation_id": "CHECKOUT-ORD-10483",
+            "total_cents": 8450,
+            "currency": "USD",
+            "placed_at": "2025-03-12T10:02:00Z",
+            "state": "paid",
+            "updated_at": "2025-03-12T10:03:00Z"
+          }
+        }
+      ],
+      "payments": [
+        {
+          "ref": "payments:PAY-89205",
+          "id": "PAY-89205",
+          "raw": {
+            "order_id": "ORD-10483",
+            "payment_id": "PAY-89205",
+            "kind": "charge",
+            "state": "succeeded",
+            "payment_identity": "ATTEMPT-PAY-89205",
+            "obligation_id": "CHECKOUT-ORD-10483",
+            "captured_at": "2025-03-12T10:03:00Z",
+            "value_minor": 8450,
+            "currency_code": "usd",
+            "updated_at": "2025-03-12T10:03:00Z"
+          }
+        }
+      ],
+      "inventory": [
+        {
+          "ref": "inventory:INV-62019",
+          "id": "INV-62019",
+          "raw": {
+            "order_id": "ORD-10483",
+            "reservation_id": "INV-62019",
+            "sku": "BAG-TRANSIT",
+            "units": 1,
+            "allocation_state": "held",
+            "recorded_at": "2025-03-12T10:05:00Z"
+          }
+        }
+      ],
+      "shipping": []
+    },
+    "payment_source": "simulated",
+    "demo_login": false,
+    "audit": [],
+    "status": "Needs review"
+  },
+  {
+    "order_id": "ORD-10484",
+    "buyer": "Alex Morgan",
+    "item": "Archive Shelf",
+    "placed_at": "2025-03-12T11:01:00+00:00",
+    "totals": {
+      "currency": "USD",
+      "expected": 21200,
+      "captured": 21200,
+      "refunded": 0,
+      "net": 21200,
+      "excess": 0
+    },
+    "findings": [
+      {
+        "code": "shipping_conflict",
+        "title": "Delivery status conflicts",
+        "detail": "The carrier reports delivered, while the order system shows exception. The actual delivery outcome requires confirmation.",
+        "certainty": "uncertain",
+        "evidence": [
+          "orders:ORD-10484",
+          "shipping:MDP-702184/2025-03-13T14:12:00Z"
+        ],
+        "proposal": {
+          "id": "1ad3834f9bc7a62c87945865",
+          "title": "Verify delivery with the carrier",
+          "mode": "manual"
+        }
+      }
+    ],
+    "timeline": [
+      {
+        "source": "orders",
+        "ref": "orders:ORD-10484",
+        "at": "2025-03-12T11:01:00+00:00",
+        "title": "Order placed",
+        "detail": "Archive Shelf",
+        "amount": null
+      },
+      {
+        "source": "payments",
+        "ref": "payments:PAY-89206",
+        "at": "2025-03-12T11:02:00+00:00",
+        "title": "Charge completed",
+        "detail": "",
+        "amount": 21200
+      },
+      {
+        "source": "inventory",
+        "ref": "inventory:INV-62020",
+        "at": "2025-03-12T11:11:00+00:00",
+        "title": "Inventory picked",
+        "detail": "SHELF-ARCHIVE",
+        "amount": null
+      },
+      {
+        "source": "orders",
+        "ref": "orders:ORD-10484",
+        "at": "2025-03-12T11:20:00+00:00",
+        "title": "Order marked shipped",
+        "detail": "",
+        "amount": null
+      },
+      {
+        "source": "shipping",
+        "ref": "shipping:MDP-702184/2025-03-12T11:20:00Z",
+        "at": "2025-03-12T11:20:00+00:00",
+        "title": "Carrier scan · accepted",
+        "detail": "MDP-702184",
+        "amount": null
+      },
+      {
+        "source": "shipping",
+        "ref": "shipping:MDP-702184/2025-03-13T14:12:00Z",
+        "at": "2025-03-13T14:12:00+00:00",
+        "title": "Carrier scan · delivered",
+        "detail": "MDP-702184",
+        "amount": null
+      },
+      {
+        "source": "orders",
+        "ref": "orders:ORD-10484",
+        "at": "2025-03-13T14:25:00+00:00",
+        "title": "Delivery marked exception",
+        "detail": "",
+        "amount": null
+      }
+    ],
+    "sources": {
+      "orders": [
+        {
+          "ref": "orders:ORD-10484",
+          "id": "ORD-10484",
+          "raw": {
+            "order_id": "ORD-10484",
+            "buyer": "Alex Morgan",
+            "item": "Archive Shelf",
+            "obligation_id": "CHECKOUT-ORD-10484",
+            "total_cents": 21200,
+            "currency": "USD",
+            "placed_at": "2025-03-12T11:01:00Z",
+            "state": "shipped",
+            "updated_at": "2025-03-12T11:20:00Z",
+            "tracking": "MDP-702184",
+            "delivery_state": "exception",
+            "delivery_updated_at": "2025-03-13T14:25:00Z"
+          }
+        }
+      ],
+      "payments": [
+        {
+          "ref": "payments:PAY-89206",
+          "id": "PAY-89206",
+          "raw": {
+            "order_id": "ORD-10484",
+            "payment_id": "PAY-89206",
+            "kind": "charge",
+            "state": "succeeded",
+            "payment_identity": "ATTEMPT-PAY-89206",
+            "obligation_id": "CHECKOUT-ORD-10484",
+            "captured_at": "2025-03-12T11:02:00Z",
+            "value_minor": 21200,
+            "currency_code": "usd",
+            "updated_at": "2025-03-12T11:02:00Z"
+          }
+        }
+      ],
+      "inventory": [
+        {
+          "ref": "inventory:INV-62020",
+          "id": "INV-62020",
+          "raw": {
+            "order_id": "ORD-10484",
+            "reservation_id": "INV-62020",
+            "sku": "SHELF-ARCHIVE",
+            "units": 1,
+            "allocation_state": "picked",
+            "recorded_at": "2025-03-12T11:11:00Z"
+          }
+        }
+      ],
+      "shipping": [
+        {
+          "ref": "shipping:MDP-702184/2025-03-12T11:20:00Z",
+          "id": "MDP-702184/2025-03-12T11:20:00Z",
+          "raw": {
+            "order_id": "ORD-10484",
+            "tracking_code": "MDP-702184",
+            "carrier": "Meridian Parcel",
+            "scan_state": "accepted",
+            "scanned_at": "2025-03-12T11:20:00Z"
+          }
+        },
+        {
+          "ref": "shipping:MDP-702184/2025-03-13T14:12:00Z",
+          "id": "MDP-702184/2025-03-13T14:12:00Z",
+          "raw": {
+            "order_id": "ORD-10484",
+            "tracking_code": "MDP-702184",
+            "carrier": "Meridian Parcel",
+            "scan_state": "delivered",
+            "scanned_at": "2025-03-13T14:12:00Z"
+          }
+        }
+      ]
+    },
+    "payment_source": "simulated",
+    "demo_login": false,
+    "audit": [],
+    "status": "Uncertain"
+  },
+  {
+    "order_id": "ORD-10485",
+    "buyer": "Sam Rivera",
+    "item": "Weekender Kit",
+    "placed_at": "2025-03-12T12:00:00+00:00",
+    "totals": {
+      "currency": "USD",
+      "expected": 6600,
+      "captured": 6600,
+      "refunded": 0,
+      "net": 6600,
+      "excess": 0
+    },
+    "findings": [],
+    "timeline": [
+      {
+        "source": "orders",
+        "ref": "orders:ORD-10485",
+        "at": "2025-03-12T12:00:00+00:00",
+        "title": "Order placed",
+        "detail": "Weekender Kit",
+        "amount": null
+      },
+      {
+        "source": "payments",
+        "ref": "payments:PAY-89207",
+        "at": "2025-03-12T12:01:00+00:00",
+        "title": "Charge failed",
+        "detail": "",
+        "amount": 6600
+      },
+      {
+        "source": "payments",
+        "ref": "payments:PAY-89208",
+        "at": "2025-03-12T12:02:00+00:00",
+        "title": "Charge completed",
+        "detail": "",
+        "amount": 6600
+      },
+      {
+        "source": "inventory",
+        "ref": "inventory:INV-62021",
+        "at": "2025-03-12T12:15:00+00:00",
+        "title": "Inventory picked",
+        "detail": "KIT-WEEKENDER",
+        "amount": null
+      },
+      {
+        "source": "orders",
+        "ref": "orders:ORD-10485",
+        "at": "2025-03-12T12:30:00+00:00",
+        "title": "Order marked shipped",
+        "detail": "",
+        "amount": null
+      },
+      {
+        "source": "shipping",
+        "ref": "shipping:MDP-702185/2025-03-12T12:30:00Z",
+        "at": "2025-03-12T12:30:00+00:00",
+        "title": "Carrier scan · accepted",
+        "detail": "MDP-702185",
+        "amount": null
+      },
+      {
+        "source": "shipping",
+        "ref": "shipping:MDP-702185/2025-03-13T12:55:00Z",
+        "at": "2025-03-13T12:55:00+00:00",
+        "title": "Carrier scan · delivered",
+        "detail": "MDP-702185",
+        "amount": null
+      },
+      {
+        "source": "orders",
+        "ref": "orders:ORD-10485",
+        "at": "2025-03-13T13:00:00+00:00",
+        "title": "Delivery marked delivered",
+        "detail": "",
+        "amount": null
+      }
+    ],
+    "sources": {
+      "orders": [
+        {
+          "ref": "orders:ORD-10485",
+          "id": "ORD-10485",
+          "raw": {
+            "order_id": "ORD-10485",
+            "buyer": "Sam Rivera",
+            "item": "Weekender Kit",
+            "obligation_id": "CHECKOUT-ORD-10485",
+            "total_cents": 6600,
+            "currency": "USD",
+            "placed_at": "2025-03-12T12:00:00Z",
+            "state": "shipped",
+            "updated_at": "2025-03-12T12:30:00Z",
+            "tracking": "MDP-702185",
+            "delivery_state": "delivered",
+            "delivery_updated_at": "2025-03-13T13:00:00Z"
+          }
+        }
+      ],
+      "payments": [
+        {
+          "ref": "payments:PAY-89207",
+          "id": "PAY-89207",
+          "raw": {
+            "order_id": "ORD-10485",
+            "payment_id": "PAY-89207",
+            "kind": "charge",
+            "state": "failed",
+            "payment_identity": "ATTEMPT-PAY-89207",
+            "obligation_id": "CHECKOUT-ORD-10485",
+            "captured_at": null,
+            "value_minor": 6600,
+            "currency_code": "usd",
+            "updated_at": "2025-03-12T12:01:00Z"
+          }
+        },
+        {
+          "ref": "payments:PAY-89208",
+          "id": "PAY-89208",
+          "raw": {
+            "order_id": "ORD-10485",
+            "payment_id": "PAY-89208",
+            "kind": "charge",
+            "state": "succeeded",
+            "payment_identity": "ATTEMPT-PAY-89208",
+            "obligation_id": "CHECKOUT-ORD-10485",
+            "captured_at": "2025-03-12T12:02:00Z",
+            "value_minor": 6600,
+            "currency_code": "usd",
+            "updated_at": "2025-03-12T12:02:00Z"
+          }
+        }
+      ],
+      "inventory": [
+        {
+          "ref": "inventory:INV-62021",
+          "id": "INV-62021",
+          "raw": {
+            "order_id": "ORD-10485",
+            "reservation_id": "INV-62021",
+            "sku": "KIT-WEEKENDER",
+            "units": 1,
+            "allocation_state": "picked",
+            "recorded_at": "2025-03-12T12:15:00Z"
+          }
+        }
+      ],
+      "shipping": [
+        {
+          "ref": "shipping:MDP-702185/2025-03-12T12:30:00Z",
+          "id": "MDP-702185/2025-03-12T12:30:00Z",
+          "raw": {
+            "order_id": "ORD-10485",
+            "tracking_code": "MDP-702185",
+            "carrier": "Meridian Parcel",
+            "scan_state": "accepted",
+            "scanned_at": "2025-03-12T12:30:00Z"
+          }
+        },
+        {
+          "ref": "shipping:MDP-702185/2025-03-13T12:55:00Z",
+          "id": "MDP-702185/2025-03-13T12:55:00Z",
+          "raw": {
+            "order_id": "ORD-10485",
+            "tracking_code": "MDP-702185",
+            "carrier": "Meridian Parcel",
+            "scan_state": "delivered",
+            "scanned_at": "2025-03-13T12:55:00Z"
+          }
+        }
+      ]
+    },
+    "payment_source": "simulated",
+    "demo_login": false,
+    "audit": [],
+    "status": "Healthy"
+  },
+  {
+    "order_id": "ORD-10486",
+    "buyer": "Riley Brooks",
+    "item": "Field Notebook Set",
+    "placed_at": "2025-03-12T12:42:00+00:00",
+    "totals": {
+      "currency": "USD",
+      "expected": 3200,
+      "captured": 6400,
+      "refunded": 3200,
+      "net": 3200,
+      "excess": 0
+    },
+    "findings": [],
+    "timeline": [
+      {
+        "source": "orders",
+        "ref": "orders:ORD-10486",
+        "at": "2025-03-12T12:42:00+00:00",
+        "title": "Order placed",
+        "detail": "Field Notebook Set",
+        "amount": null
+      },
+      {
+        "source": "payments",
+        "ref": "payments:PAY-89209",
+        "at": "2025-03-12T12:43:00+00:00",
+        "title": "Charge completed",
+        "detail": "",
+        "amount": 3200
+      },
+      {
+        "source": "payments",
+        "ref": "payments:PAY-89210",
+        "at": "2025-03-12T12:44:00+00:00",
+        "title": "Charge completed",
+        "detail": "",
+        "amount": 3200
+      },
+      {
+        "source": "payments",
+        "ref": "payments:REF-491",
+        "at": "2025-03-12T12:47:00+00:00",
+        "title": "Refund completed",
+        "detail": "Original charge PAY-89210",
+        "amount": 3200
+      },
+      {
+        "source": "inventory",
+        "ref": "inventory:INV-62022",
+        "at": "2025-03-12T12:48:00+00:00",
+        "title": "Inventory picked",
+        "detail": "NOTES-FIELD",
+        "amount": null
+      },
+      {
+        "source": "orders",
+        "ref": "orders:ORD-10486",
+        "at": "2025-03-12T12:50:00+00:00",
+        "title": "Fulfillment started",
+        "detail": "",
+        "amount": null
+      }
+    ],
+    "sources": {
+      "orders": [
+        {
+          "ref": "orders:ORD-10486",
+          "id": "ORD-10486",
+          "raw": {
+            "order_id": "ORD-10486",
+            "buyer": "Riley Brooks",
+            "item": "Field Notebook Set",
+            "obligation_id": "CHECKOUT-ORD-10486",
+            "total_cents": 3200,
+            "currency": "USD",
+            "placed_at": "2025-03-12T12:42:00Z",
+            "state": "in_fulfillment",
+            "updated_at": "2025-03-12T12:50:00Z"
+          }
+        }
+      ],
+      "payments": [
+        {
+          "ref": "payments:PAY-89209",
+          "id": "PAY-89209",
+          "raw": {
+            "order_id": "ORD-10486",
+            "payment_id": "PAY-89209",
+            "kind": "charge",
+            "state": "succeeded",
+            "payment_identity": "ATTEMPT-PAY-89209",
+            "obligation_id": "CHECKOUT-ORD-10486",
+            "captured_at": "2025-03-12T12:43:00Z",
+            "value_minor": 3200,
+            "currency_code": "usd",
+            "updated_at": "2025-03-12T12:43:00Z"
+          }
+        },
+        {
+          "ref": "payments:PAY-89210",
+          "id": "PAY-89210",
+          "raw": {
+            "order_id": "ORD-10486",
+            "payment_id": "PAY-89210",
+            "kind": "charge",
+            "state": "succeeded",
+            "payment_identity": "ATTEMPT-PAY-89210",
+            "obligation_id": "CHECKOUT-ORD-10486",
+            "captured_at": "2025-03-12T12:44:00Z",
+            "value_minor": 3200,
+            "currency_code": "usd",
+            "updated_at": "2025-03-12T12:44:00Z"
+          }
+        },
+        {
+          "ref": "payments:REF-491",
+          "id": "REF-491",
+          "raw": {
+            "order_id": "ORD-10486",
+            "payment_id": "REF-491",
+            "kind": "refund",
+            "charge_id": "PAY-89210",
+            "state": "succeeded",
+            "value_minor": 3200,
+            "currency_code": "usd",
+            "updated_at": "2025-03-12T12:47:00Z"
+          }
+        }
+      ],
+      "inventory": [
+        {
+          "ref": "inventory:INV-62022",
+          "id": "INV-62022",
+          "raw": {
+            "order_id": "ORD-10486",
+            "reservation_id": "INV-62022",
+            "sku": "NOTES-FIELD",
+            "units": 1,
+            "allocation_state": "picked",
+            "recorded_at": "2025-03-12T12:48:00Z"
+          }
+        }
+      ],
+      "shipping": []
+    },
+    "payment_source": "simulated",
+    "demo_login": false,
+    "audit": [],
+    "status": "Healthy"
+  },
+  {
+    "order_id": "ORD-10487",
+    "buyer": "Taylor Reed",
+    "item": "Reading Lamp",
+    "placed_at": "2025-03-12T09:14:00+00:00",
+    "totals": {
+      "currency": "USD",
+      "expected": 12900,
+      "captured": 25800,
+      "refunded": 0,
+      "net": 25800,
+      "excess": 12900
+    },
+    "findings": [
+      {
+        "code": "duplicate_charge",
+        "title": "Duplicate charge confirmed",
+        "detail": "Two distinct payments settled the same checkout obligation in full. The later capture is refundable.",
+        "certainty": "confirmed",
+        "evidence": [
+          "orders:ORD-10487",
+          "payments:PAY-93000",
+          "payments:PAY-93001",
+          "payments:PAY-93002"
+        ],
+        "proposal": {
+          "id": "7329f1c2ec6c71964af9743f",
+          "title": "Refund the duplicate charge",
+          "mode": "refund",
+          "target": "PAY-93001",
+          "amount": 12900,
+          "currency": "USD"
+        }
+      }
+    ],
+    "timeline": [
+      {
+        "source": "orders",
+        "ref": "orders:ORD-10487",
+        "at": "2025-03-12T09:14:00+00:00",
+        "title": "Order placed",
+        "detail": "Reading Lamp",
+        "amount": null
+      },
+      {
+        "source": "payments",
+        "ref": "payments:PAY-93000",
+        "at": "2025-03-12T09:15:00+00:00",
+        "title": "Charge completed",
+        "detail": "",
+        "amount": 12900
+      },
+      {
+        "source": "inventory",
+        "ref": "inventory:INV-93000",
+        "at": "2025-03-12T09:16:00+00:00",
+        "title": "Inventory picked",
+        "detail": "LAMP-READING",
+        "amount": null
+      },
+      {
+        "source": "orders",
+        "ref": "orders:ORD-10487",
+        "at": "2025-03-12T09:18:00+00:00",
+        "title": "Fulfillment started",
+        "detail": "",
+        "amount": null
+      },
+      {
+        "source": "payments",
+        "ref": "payments:PAY-93002",
+        "at": "2025-03-12T09:21:00+00:00",
+        "title": "Charge failed",
+        "detail": "",
+        "amount": 12900
+      },
+      {
+        "source": "payments",
+        "ref": "payments:PAY-93001",
+        "at": "2025-03-12T09:22:00+00:00",
+        "title": "Charge completed",
+        "detail": "",
+        "amount": 12900
+      }
+    ],
+    "sources": {
+      "orders": [
+        {
+          "ref": "orders:ORD-10487",
+          "id": "ORD-10487",
+          "raw": {
+            "order_id": "ORD-10487",
+            "buyer": "Taylor Reed",
+            "item": "Reading Lamp",
+            "obligation_id": "CHECKOUT-ORD-10487",
+            "total_cents": 12900,
+            "currency": "USD",
+            "placed_at": "2025-03-12T09:14:00Z",
+            "state": "in_fulfillment",
+            "updated_at": "2025-03-12T09:18:00Z"
+          }
+        }
+      ],
+      "payments": [
+        {
+          "ref": "payments:PAY-93000",
+          "id": "PAY-93000",
+          "raw": {
+            "order_id": "ORD-10487",
+            "payment_id": "PAY-93000",
+            "kind": "charge",
+            "state": "succeeded",
+            "payment_identity": "ATTEMPT-93000",
+            "obligation_id": "CHECKOUT-ORD-10487",
+            "captured_at": "2025-03-12T09:15:00Z",
+            "value_minor": 12900,
+            "currency_code": "usd",
+            "updated_at": "2025-03-12T09:15:00Z"
+          }
+        },
+        {
+          "ref": "payments:PAY-93001",
+          "id": "PAY-93001",
+          "raw": {
+            "order_id": "ORD-10487",
+            "payment_id": "PAY-93001",
+            "kind": "charge",
+            "state": "succeeded",
+            "payment_identity": "ATTEMPT-93001",
+            "obligation_id": "CHECKOUT-ORD-10487",
+            "captured_at": "2025-03-12T09:22:00Z",
+            "value_minor": 12900,
+            "currency_code": "usd",
+            "updated_at": "2025-03-12T09:22:00Z"
+          }
+        },
+        {
+          "ref": "payments:PAY-93002",
+          "id": "PAY-93002",
+          "raw": {
+            "order_id": "ORD-10487",
+            "payment_id": "PAY-93002",
+            "kind": "charge",
+            "state": "failed",
+            "payment_identity": "ATTEMPT-93002",
+            "obligation_id": "CHECKOUT-ORD-10487",
+            "captured_at": null,
+            "value_minor": 12900,
+            "currency_code": "usd",
+            "updated_at": "2025-03-12T09:21:00Z"
+          }
+        }
+      ],
+      "inventory": [
+        {
+          "ref": "inventory:INV-93000",
+          "id": "INV-93000",
+          "raw": {
+            "order_id": "ORD-10487",
+            "reservation_id": "INV-93000",
+            "sku": "LAMP-READING",
+            "units": 1,
+            "allocation_state": "picked",
+            "recorded_at": "2025-03-12T09:16:00Z"
+          }
+        }
+      ],
+      "shipping": []
+    },
+    "payment_source": "simulated",
+    "demo_login": false,
+    "audit": [
+      {
+        "at": "2025-03-12T10:00:00Z",
+        "actor": "Operations reviewer",
+        "reason": "Two successful captures settled the same checkout.",
+        "decision": "approve",
+        "finding": {
+          "code": "duplicate_charge",
+          "title": "Duplicate charge confirmed",
+          "detail": "Two distinct payments settled the same checkout obligation in full. The later capture is refundable.",
+          "certainty": "confirmed",
+          "evidence": [
+            "orders:ORD-10487",
+            "payments:PAY-93000",
+            "payments:PAY-93001",
+            "payments:PAY-93002"
+          ],
+          "proposal": {
+            "id": "7329f1c2ec6c71964af9743f",
+            "title": "Refund the duplicate charge",
+            "mode": "refund",
+            "target": "PAY-93001",
+            "amount": 12900,
+            "currency": "USD"
+          }
+        },
+        "outcome": "operator_investigation",
+        "receipt": null,
+        "evidence_snapshot": {
+          "orders:ORD-10487": {
+            "order_id": "ORD-10487",
+            "buyer": "Taylor Reed",
+            "item": "Reading Lamp",
+            "obligation_id": "CHECKOUT-ORD-10487",
+            "total_cents": 12900,
+            "currency": "USD",
+            "placed_at": "2025-03-12T09:14:00Z",
+            "state": "in_fulfillment",
+            "updated_at": "2025-03-12T09:18:00Z"
+          },
+          "payments:PAY-93000": {
+            "order_id": "ORD-10487",
+            "payment_id": "PAY-93000",
+            "kind": "charge",
+            "state": "succeeded",
+            "payment_identity": "ATTEMPT-93000",
+            "obligation_id": "CHECKOUT-ORD-10487",
+            "captured_at": "2025-03-12T09:15:00Z",
+            "value_minor": 12900,
+            "currency_code": "usd",
+            "updated_at": "2025-03-12T09:15:00Z"
+          },
+          "payments:PAY-93001": {
+            "order_id": "ORD-10487",
+            "payment_id": "PAY-93001",
+            "kind": "charge",
+            "state": "succeeded",
+            "payment_identity": "ATTEMPT-93001",
+            "obligation_id": "CHECKOUT-ORD-10487",
+            "captured_at": "2025-03-12T09:22:00Z",
+            "value_minor": 12900,
+            "currency_code": "usd",
+            "updated_at": "2025-03-12T09:22:00Z"
+          },
+          "payments:PAY-93002": {
+            "order_id": "ORD-10487",
+            "payment_id": "PAY-93002",
+            "kind": "charge",
+            "state": "failed",
+            "payment_identity": "ATTEMPT-93002",
+            "obligation_id": "CHECKOUT-ORD-10487",
+            "captured_at": null,
+            "value_minor": 12900,
+            "currency_code": "usd",
+            "updated_at": "2025-03-12T09:21:00Z"
+          }
+        },
+        "investigation_reason": "The simulated payment service timed out after submission. The retry window expired without a verified refund receipt."
+      }
+    ],
+    "status": "Needs review"
+  }
+]
