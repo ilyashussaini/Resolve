@@ -103,7 +103,7 @@ Resolve gives the chronology the widest column and keeps decisions within reach.
 
 ### Primary
 
-Forest green marks approval, selected tabs, and evidence links. Deep green is used on hover and for standalone evidence links. Mint supports positive statuses and action icons.
+Forest green marks approval and the selected tab. Deep green marks evidence links and the approval hover state. Mint supports positive statuses and action icons.
 
 ### Secondary
 
@@ -147,10 +147,10 @@ Timeline, Source records, and Audit trail share an underlined selected tab and s
 
 ### Findings and review
 
-Certainty labels and icons distinguish confirmed findings from uncertain evidence. A healthy case explains that the records reconcile. The approval button is filled and the rejection button is outlined. Either opens a confirmation that identifies the action and asks for the reviewer and reason. Audit entries show the outcome, reason, evidence snapshot, and simulated execution receipt when one exists.
+Certainty labels and icons distinguish confirmed findings from uncertain evidence. A healthy case ends in a reconciliation summary. The approval button is filled and the rejection button is outlined. Either opens a confirmation that identifies the action and asks for the reviewer and reason. Audit entries show the outcome, reason, evidence snapshot, and simulated execution receipt when one exists.
 
 ## Do's and Don'ts
 
-- **Do** Keep the exact source record reachable from each timeline event and finding.
-- **Do** Keep keyboard focus visible, and give loading, empty, and error states readable text.
-- **Don't** Use color alone to communicate case status or certainty.
+- **Do** keep the exact source record reachable from each timeline event and finding.
+- **Do** keep keyboard focus visible, and give loading, empty, and error states readable text.
+- **Don't** use color alone to communicate case status or certainty.
