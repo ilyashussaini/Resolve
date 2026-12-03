@@ -1,6 +1,45 @@
 # Resolve
 
-Resolve is a local investigation workspace for support and operations teams. Enter an order ID to reconcile payments, orders, inventory, and carrier records, then review the proposed resolution against its evidence. The default demo uses synthetic integrations. A second workflow retrieves genuine Stripe sandbox payments and reconciles a human-approved test refund.
+A customer reports two charges, but the order system shows one purchase. Resolve reconstructs the transaction across payments, orders, inventory and shipping, links discrepancies to source records, and lets a reviewer decide what to do.
+
+**Public interactive demo:** deployment URL pending.
+
+## Try the browser simulation
+
+Open the duplicate-charge case, inspect the later capture, and approve the simulated refund. The audit records the decision. The ambiguous-refund case lets you investigate a reserved refund and record an evidence check. Decisions belong to the visitor's browser session. **Reset demo** restores the synthetic cases.
+
+Build and preview the same static site that Pages serves, using Node.js 22:
+
+~~~sh
+cd frontend
+npm ci
+npm run build:demo
+npx vite preview --mode demo --outDir dist-demo
+~~~
+
+## Architecture
+
+~~~mermaid
+flowchart TD
+  Visitor[Visitor] --> UI[React and TypeScript investigation workspace]
+  UI -->|Public static build| Demo[Synthetic case snapshots and browser session state]
+  UI -->|Full local build| API[FastAPI]
+  API --> Engine[Deterministic Python investigation rules]
+  API --> DB[(PostgreSQL evidence and audit)]
+  API -->|Configured local integration| Stripe[Stripe test-mode SDK]
+  Stripe -->|Signed webhook| API
+~~~
+
+Vite builds both frontend targets. Docker Compose runs the full local service and PostgreSQL. Only the static files in `frontend/dist-demo` are needed for the public simulation. Its refund actions update browser state. Authentication, locking, durable approvals and provider reconciliation run in the full local implementation.
+
+## Deploy to Cloudflare Pages
+
+1. In **Workers & Pages**, create a **Pages** application and choose Git integration. Connect GitHub and select the Resolve repository. A private repository can be connected with access granted to Cloudflare.
+2. Choose `main` as the production branch once the demo changes are merged. Use **None** for the framework preset, `frontend` for the root directory, `npm run build:demo` for the build command and `dist-demo` for the output directory.
+3. Set `NODE_VERSION` to `22` for production and preview builds. Leave application secrets unset. Save and deploy on the Free plan.
+4. Open the assigned `pages.dev` address. Approve and reset the simulated duplicate refund, then deep-link to `/?order=ORD-10487` on a phone. Replace the placeholder above with the verified address after deployment.
+
+[Cloudflare Pages build settings](https://developers.cloudflare.com/pages/configuration/build-configuration/) · [Publication audit](docs/publication-audit.md)
 
 ## Run locally
 
@@ -13,6 +52,8 @@ docker compose up -d --build --wait
 Open [the workspace](http://127.0.0.1:8000/) or [the API docs](http://127.0.0.1:8000/docs). The database is seeded on its first launch. Reviews survive app restarts. `docker compose down` stops the app and preserves the database volume. Set `RESOLVE_PORT` before startup to use a different local port.
 
 ## Stripe test mode
+
+The native sandbox acceptance case reconciled two $129 captures to one $129 refund and $129 net collected. The authenticated approval completed in Microsoft Edge, and Stripe independently confirmed the receipt.
 
 Configure the server-side test key, webhook signing secret and reviewer credentials using local masked prompts. Then seed two sandbox payments for one checkout and follow the refund through its provider receipt. [Setup and walkthrough](docs/stripe-test-mode.md)
 
@@ -79,5 +120,9 @@ Use a new project name with a free port for another fresh browser run. GitHub Ac
 This loopback demo has one configured reviewer, one tracking reference per order, and a small queue. The integration supports registered Stripe test payments. Fulfillment and delivery actions remain manual follow-ups. A production deployment would need managed reviewer identities, TLS and operational monitoring for unresolved provider outcomes.
 
 ## Engineering evaluation
+
+Across 10,000 synthetic orders, micro F1 was 0.957 for Resolve and 0.489 for the baseline. Resolve correctly identified all 500 eligible refunds with zero incorrect executable recommendations. It flagged 500 legitimate returns for balance review. Warm engine latency was 24.2 µs median and 44.5 µs p95.
+
+With the pinned backend dependencies installed, reproduce the 100, 1,000 and 10,000 order runs with `python benchmarks/run.py --seed 482 --sizes 100 1000 10000`.
 
 The [seeded benchmark](benchmarks/README.md) compares Resolve with a payment-total and status baseline. It includes per-category accuracy, refund eligibility, timing samples and the healthy cases that produced false alarms. [Recovery tests and concurrency tradeoffs](docs/reliability.md) describe the controlled provider failures. The [native Stripe acceptance record](docs/stripe-test-mode.md#native-stripe-acceptance-record) documents the separate sandbox transaction.

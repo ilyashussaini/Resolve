@@ -272,3 +272,13 @@ dialog {border-radius:3px;border:1px solid var(--line)}
 .events > li::after {content:"";grid-area:trace;justify-self:center;width:7px;height:7px;border-radius:50%;background:var(--action)}
 .events > li.flagged-event::after {background:var(--amber)}
 }
+
+.demo-tools { display:flex; align-items:center; gap:16px; margin-left:auto; font-size:12px; }
+.demo-tools span { color:var(--muted); font:11px var(--mono); }
+.demo-tools a,.demo-tools button { color:var(--action); font-weight:600; }
+.demo-tools a { text-underline-offset:3px; }
+.demo-tools button { border:1px solid var(--line); background:var(--paper); padding:6px 9px; }
+@media (max-width:480px) {
+  .app-bar:has(.demo-tools) { flex-wrap:wrap; gap:4px 10px; padding-block:8px; }
+  .demo-tools { gap:10px; }
+}
