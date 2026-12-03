@@ -1,14 +1,14 @@
 from concurrent.futures import ThreadPoolExecutor
 from queue import Queue
 from time import monotonic, sleep
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from psycopg import connect, errors
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
-from resolve.resolutions import lock_order
-from resolve.sources import install_source_guards
+from resolve.resolutions import lock_order, sync_payments
+from resolve.sources import install_source_guards, records_for
 from test_api import WorkflowDatabase
 
 
@@ -17,6 +17,35 @@ class SourceWriteTests(WorkflowDatabase):
         super().setUp()
         self.reviewer = self.enterContext(connect(self.test_url, row_factory=dict_row))
         self.writer = self.enterContext(connect(self.test_url, row_factory=dict_row))
+
+    def test_refresh_can_replace_child_while_direct_update_waits(self):
+        order = lock_order(self.reviewer, "ORD-10482")
+        provider = Mock()
+        provider.records.return_value = records_for(self.reviewer, "payments", order["order_id"])
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            update = pool.submit(self.writer.execute, """
+                UPDATE source_record SET payload = payload || '{"writer":"after refresh"}'::jsonb
+                WHERE source='payments' AND record_id='PAY-89204'
+            """)
+            try:
+                deadline = monotonic() + 5
+                while not self.reviewer.execute(
+                    "SELECT pg_backend_pid() = ANY(pg_blocking_pids(%s)) AS blocked",
+                    (self.writer.info.backend_pid,),
+                ).fetchone()["blocked"]:
+                    self.assertLess(monotonic(), deadline, "Direct update never waited for refresh")
+                    sleep(.01)
+                self.reviewer.execute("SET LOCAL lock_timeout = '1s'")
+                sync_payments(self.reviewer, order, provider)
+                self.reviewer.commit()
+            finally:
+                self.reviewer.rollback()
+            self.assertEqual(update.result(timeout=5).rowcount, 1)
+            self.writer.commit()
+        row = self.reviewer.execute(
+            "SELECT payload FROM source_record WHERE source='payments' AND record_id='PAY-89204'"
+        ).fetchone()
+        self.assertEqual(row["payload"]["writer"], "after refresh")
 
     def test_review_blocks_source_insert_update_and_delete_even_from_direct_sql(self):
         lock_order(self.reviewer, "ORD-10482")

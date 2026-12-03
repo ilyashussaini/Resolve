@@ -28,11 +28,14 @@ OrderId = Annotated[str, PathParam(pattern=r"^ORD-[0-9]+$", max_length=24)]
 ProposalId = Annotated[str, PathParam(pattern=r"^[0-9a-f]{24}$")]
 
 
-class Review(BaseModel):
+class ReconciliationNote(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    decision: Literal["approve", "reject"]
     reason: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
+
+
+class Review(ReconciliationNote):
+    decision: Literal["approve", "reject"]
 
 
 def initialize(db):
@@ -74,7 +77,7 @@ def build_case(db, order_id, as_of):
     reviewed = {review["finding"]["proposal"]["id"] for review in audit}
     open_findings = [item for item in case["findings"]
                      if not item["proposal"] or item["proposal"]["id"] not in reviewed]
-    if any(review["outcome"] == "pending" for review in audit):
+    if any(review["outcome"] in ("pending", "operator_investigation") for review in audit):
         status = "Needs review"
     elif open_findings:
         status = "Needs review" if any(item["certainty"] == "confirmed" for item in open_findings) else "Uncertain"
@@ -141,6 +144,8 @@ def create_app(database_url=None, stripe_gateway=None):
                     summary = case["audit"][0]["finding"]["title"]
                 if any(review["outcome"] == "pending" for review in case["audit"]):
                     summary = "Awaiting Stripe refund confirmation"
+                if any(review["outcome"] == "operator_investigation" for review in case["audit"]):
+                    summary = "Refund needs operator investigation"
                 cases.append({key: case[key] for key in ("order_id", "buyer", "item", "status")}
                              | {"summary": summary})
             return cases
@@ -170,7 +175,8 @@ def create_app(database_url=None, stripe_gateway=None):
                 return previous["payload"]
 
             if external:
-                sync_payments(db, order, gateway())
+                rows = sync_payments(db, order, gateway())
+                refresh_receipts(db, order_id, rows)
             now = datetime.now(timezone.utc)
             case = build_case(db, order_id, now)
             current = next((item for item in case["findings"]
@@ -207,9 +213,11 @@ def create_app(database_url=None, stripe_gateway=None):
         return audit
 
     @app.post("/api/cases/{order_id}/reviews/{proposal_id}/reconcile")
-    def reconcile(order_id: OrderId, proposal_id: ProposalId, credentials: Credentials):
-        reviewer(credentials, external=True)
-        return settle(database, gateway(), order_id, proposal_id, build_case)
+    def reconcile(order_id: OrderId, proposal_id: ProposalId, credentials: Credentials,
+                  note: ReconciliationNote | None = None):
+        actor = reviewer(credentials, external=True)
+        return settle(database, gateway(), order_id, proposal_id, build_case,
+                      actor=actor, reason=note.reason if note else None)
 
     async def raw_body(request: Request):
         return await request.body()

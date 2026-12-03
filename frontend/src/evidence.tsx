@@ -80,6 +80,7 @@ export function SourceRecords({ data, selection }: { data: Case; selection: { re
 
 export const outcomeNames = {
   executed: "Simulated refund executed", recorded: "Approval recorded", rejected: "Proposal rejected",
+  operator_investigation: "Refund requires investigation",
   pending: "Awaiting Stripe confirmation", provider_failed: "Stripe test refund failed",
   stripe_refunded: "Stripe test refund confirmed", stale: "Approved evidence changed",
 };
@@ -94,6 +95,11 @@ export function AuditTrail({ audit }: { audit: Audit[] }) {
       <p>{review.finding.proposal.title} · {review.actor}</p>
       <blockquote>{review.reason}</blockquote>
       {review.receipt && <p>Receipt <code>{review.receipt}</code></p>}
+      {review.reconciliation_checks?.map((check, index) => <div key={index}>
+        <h4>Provider evidence checked</h4>
+        <p>{day(check.at)} · {time(check.at)} UTC · {check.actor} · {check.outcome === "provider_unavailable" ? "Provider unavailable" : outcomeNames[check.outcome]}</p>
+        <blockquote>{check.reason}</blockquote>
+      </div>)}
       <details className="record"><summary>Evidence at review</summary><pre>{JSON.stringify(review.evidence_snapshot, null, 2)}</pre></details>
     </article>)}
   </section>;

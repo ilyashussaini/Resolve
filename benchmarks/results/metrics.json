@@ -1,0 +1,740 @@
+{
+  "seed": 482,
+  "python": "3.13.13 (main, Apr  7 2026, 20:48:32) [MSC v.1944 64 bit (AMD64)]",
+  "os": "Windows-11-10.0.26200-SP0",
+  "clock": "2026-01-31T12:00:00+00:00",
+  "runs": [
+    {
+      "size": 100,
+      "corpus_sha256": "31798319317b0ebe6388d1ca4b573050ad70309d49da523989ec5fb91916d7fe",
+      "story_counts": {
+        "short_payment": 5,
+        "pending_checkout": 5,
+        "retry_then_success": 5,
+        "wrong_currency": 5,
+        "orphan_refund": 5,
+        "replayed_capture": 5,
+        "carrier_disagreement": 5,
+        "duplicate_already_refunded": 5,
+        "late_carrier_scan": 5,
+        "clean": 5,
+        "partial_duplicate_refund": 5,
+        "approved_return": 5,
+        "fresh_checkout": 5,
+        "wrong_tracking": 5,
+        "pending_authorization": 5,
+        "double_capture": 5,
+        "equal_line_items": 5,
+        "unknown_payment_identity": 5,
+        "failed_checkout": 5,
+        "warehouse_drop": 5
+      },
+      "baseline": {
+        "categories": {
+          "duplicate_charge": {
+            "tp": 5,
+            "fp": 15,
+            "fn": 0,
+            "precision": 0.25,
+            "recall": 1.0,
+            "f1": 0.4
+          },
+          "missing_capture": {
+            "tp": 10,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "missing_fulfillment": {
+            "tp": 5,
+            "fp": 5,
+            "fn": 0,
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.666667
+          },
+          "shipping_conflict": {
+            "tp": 5,
+            "fp": 7,
+            "fn": 0,
+            "precision": 0.416667,
+            "recall": 1.0,
+            "f1": 0.588235
+          },
+          "unmatched_shipment": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 5,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "unreconciled_payments": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 10,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "unverified_balance": {
+            "tp": 5,
+            "fp": 10,
+            "fn": 0,
+            "precision": 0.333333,
+            "recall": 1.0,
+            "f1": 0.5
+          },
+          "unverified_overpayment": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 10,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "micro": {
+          "tp": 30,
+          "fp": 37,
+          "fn": 25,
+          "precision": 0.447761,
+          "recall": 0.545455,
+          "f1": 0.491803
+        },
+        "healthy": 45,
+        "false_alarms": 20,
+        "healthy_fpr": 0.444444,
+        "proposals": 20,
+        "eligible": 5,
+        "incorrect_refunds": 15,
+        "mistakes_by_story": {
+          "wrong_currency": 5,
+          "orphan_refund": 5,
+          "replayed_capture": 5,
+          "late_carrier_scan": 5,
+          "partial_duplicate_refund": 5,
+          "approved_return": 5,
+          "fresh_checkout": 5,
+          "wrong_tracking": 5,
+          "unknown_payment_identity": 5
+        },
+        "timing": [
+          {
+            "elapsed_ns": 110800,
+            "throughput_orders_s": 902527.1,
+            "median_us": 0.85,
+            "p95_us": 1.6
+          },
+          {
+            "elapsed_ns": 103500,
+            "throughput_orders_s": 966183.6,
+            "median_us": 0.85,
+            "p95_us": 1.3
+          },
+          {
+            "elapsed_ns": 97300,
+            "throughput_orders_s": 1027749.2,
+            "median_us": 0.8,
+            "p95_us": 1.3
+          }
+        ]
+      },
+      "resolve": {
+        "categories": {
+          "duplicate_charge": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "missing_capture": {
+            "tp": 10,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "missing_fulfillment": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "shipping_conflict": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "unmatched_shipment": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "unreconciled_payments": {
+            "tp": 10,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "unverified_balance": {
+            "tp": 5,
+            "fp": 5,
+            "fn": 0,
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.666667
+          },
+          "unverified_overpayment": {
+            "tp": 10,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "micro": {
+          "tp": 55,
+          "fp": 5,
+          "fn": 0,
+          "precision": 0.916667,
+          "recall": 1.0,
+          "f1": 0.956522
+        },
+        "healthy": 45,
+        "false_alarms": 5,
+        "healthy_fpr": 0.111111,
+        "proposals": 5,
+        "eligible": 5,
+        "incorrect_refunds": 0,
+        "mistakes_by_story": {
+          "approved_return": 5
+        },
+        "timing": [
+          {
+            "elapsed_ns": 2584300,
+            "throughput_orders_s": 38695.2,
+            "median_us": 24.2,
+            "p95_us": 41.4
+          },
+          {
+            "elapsed_ns": 2536300,
+            "throughput_orders_s": 39427.5,
+            "median_us": 23.7,
+            "p95_us": 41.7
+          },
+          {
+            "elapsed_ns": 2842800,
+            "throughput_orders_s": 35176.6,
+            "median_us": 25.8,
+            "p95_us": 49.9
+          }
+        ]
+      }
+    },
+    {
+      "size": 1000,
+      "corpus_sha256": "7805b317676334c7a608f09b74c575107b8ab690ab276b90916a822d044419cb",
+      "story_counts": {
+        "short_payment": 50,
+        "pending_checkout": 50,
+        "retry_then_success": 50,
+        "wrong_currency": 50,
+        "orphan_refund": 50,
+        "replayed_capture": 50,
+        "carrier_disagreement": 50,
+        "duplicate_already_refunded": 50,
+        "late_carrier_scan": 50,
+        "clean": 50,
+        "partial_duplicate_refund": 50,
+        "approved_return": 50,
+        "fresh_checkout": 50,
+        "wrong_tracking": 50,
+        "pending_authorization": 50,
+        "double_capture": 50,
+        "equal_line_items": 50,
+        "unknown_payment_identity": 50,
+        "failed_checkout": 50,
+        "warehouse_drop": 50
+      },
+      "baseline": {
+        "categories": {
+          "duplicate_charge": {
+            "tp": 50,
+            "fp": 150,
+            "fn": 0,
+            "precision": 0.25,
+            "recall": 1.0,
+            "f1": 0.4
+          },
+          "missing_capture": {
+            "tp": 100,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "missing_fulfillment": {
+            "tp": 50,
+            "fp": 50,
+            "fn": 0,
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.666667
+          },
+          "shipping_conflict": {
+            "tp": 50,
+            "fp": 77,
+            "fn": 0,
+            "precision": 0.393701,
+            "recall": 1.0,
+            "f1": 0.564972
+          },
+          "unmatched_shipment": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 50,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "unreconciled_payments": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 100,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "unverified_balance": {
+            "tp": 50,
+            "fp": 100,
+            "fn": 0,
+            "precision": 0.333333,
+            "recall": 1.0,
+            "f1": 0.5
+          },
+          "unverified_overpayment": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 100,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "micro": {
+          "tp": 300,
+          "fp": 377,
+          "fn": 250,
+          "precision": 0.443131,
+          "recall": 0.545455,
+          "f1": 0.488998
+        },
+        "healthy": 450,
+        "false_alarms": 200,
+        "healthy_fpr": 0.444444,
+        "proposals": 200,
+        "eligible": 50,
+        "incorrect_refunds": 150,
+        "mistakes_by_story": {
+          "wrong_currency": 50,
+          "orphan_refund": 50,
+          "replayed_capture": 50,
+          "late_carrier_scan": 50,
+          "partial_duplicate_refund": 50,
+          "approved_return": 50,
+          "fresh_checkout": 50,
+          "wrong_tracking": 50,
+          "unknown_payment_identity": 50
+        },
+        "timing": [
+          {
+            "elapsed_ns": 1121600,
+            "throughput_orders_s": 891583.5,
+            "median_us": 0.9,
+            "p95_us": 1.5
+          },
+          {
+            "elapsed_ns": 1000300,
+            "throughput_orders_s": 999700.1,
+            "median_us": 0.8,
+            "p95_us": 1.4
+          },
+          {
+            "elapsed_ns": 959600,
+            "throughput_orders_s": 1042100.9,
+            "median_us": 0.8,
+            "p95_us": 1.3
+          }
+        ]
+      },
+      "resolve": {
+        "categories": {
+          "duplicate_charge": {
+            "tp": 50,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "missing_capture": {
+            "tp": 100,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "missing_fulfillment": {
+            "tp": 50,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "shipping_conflict": {
+            "tp": 50,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "unmatched_shipment": {
+            "tp": 50,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "unreconciled_payments": {
+            "tp": 100,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "unverified_balance": {
+            "tp": 50,
+            "fp": 50,
+            "fn": 0,
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.666667
+          },
+          "unverified_overpayment": {
+            "tp": 100,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "micro": {
+          "tp": 550,
+          "fp": 50,
+          "fn": 0,
+          "precision": 0.916667,
+          "recall": 1.0,
+          "f1": 0.956522
+        },
+        "healthy": 450,
+        "false_alarms": 50,
+        "healthy_fpr": 0.111111,
+        "proposals": 50,
+        "eligible": 50,
+        "incorrect_refunds": 0,
+        "mistakes_by_story": {
+          "approved_return": 50
+        },
+        "timing": [
+          {
+            "elapsed_ns": 30089300,
+            "throughput_orders_s": 33234.4,
+            "median_us": 25.35,
+            "p95_us": 53.0
+          },
+          {
+            "elapsed_ns": 25347000,
+            "throughput_orders_s": 39452.4,
+            "median_us": 23.6,
+            "p95_us": 41.3
+          },
+          {
+            "elapsed_ns": 27285600,
+            "throughput_orders_s": 36649.4,
+            "median_us": 24.5,
+            "p95_us": 45.7
+          }
+        ]
+      }
+    },
+    {
+      "size": 10000,
+      "corpus_sha256": "d3172ce7303867addebadf8d6e8710f11586533331cfebe47dca5eaa57a23da9",
+      "story_counts": {
+        "short_payment": 500,
+        "pending_checkout": 500,
+        "retry_then_success": 500,
+        "wrong_currency": 500,
+        "orphan_refund": 500,
+        "replayed_capture": 500,
+        "carrier_disagreement": 500,
+        "duplicate_already_refunded": 500,
+        "late_carrier_scan": 500,
+        "clean": 500,
+        "partial_duplicate_refund": 500,
+        "approved_return": 500,
+        "fresh_checkout": 500,
+        "wrong_tracking": 500,
+        "pending_authorization": 500,
+        "double_capture": 500,
+        "equal_line_items": 500,
+        "unknown_payment_identity": 500,
+        "failed_checkout": 500,
+        "warehouse_drop": 500
+      },
+      "baseline": {
+        "categories": {
+          "duplicate_charge": {
+            "tp": 500,
+            "fp": 1500,
+            "fn": 0,
+            "precision": 0.25,
+            "recall": 1.0,
+            "f1": 0.4
+          },
+          "missing_capture": {
+            "tp": 1000,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "missing_fulfillment": {
+            "tp": 500,
+            "fp": 500,
+            "fn": 0,
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.666667
+          },
+          "shipping_conflict": {
+            "tp": 500,
+            "fp": 758,
+            "fn": 0,
+            "precision": 0.397456,
+            "recall": 1.0,
+            "f1": 0.568828
+          },
+          "unmatched_shipment": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 500,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "unreconciled_payments": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1000,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "unverified_balance": {
+            "tp": 500,
+            "fp": 1000,
+            "fn": 0,
+            "precision": 0.333333,
+            "recall": 1.0,
+            "f1": 0.5
+          },
+          "unverified_overpayment": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1000,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "micro": {
+          "tp": 3000,
+          "fp": 3758,
+          "fn": 2500,
+          "precision": 0.443918,
+          "recall": 0.545455,
+          "f1": 0.489476
+        },
+        "healthy": 4500,
+        "false_alarms": 2000,
+        "healthy_fpr": 0.444444,
+        "proposals": 2000,
+        "eligible": 500,
+        "incorrect_refunds": 1500,
+        "mistakes_by_story": {
+          "wrong_currency": 500,
+          "orphan_refund": 500,
+          "replayed_capture": 500,
+          "late_carrier_scan": 500,
+          "partial_duplicate_refund": 500,
+          "approved_return": 500,
+          "fresh_checkout": 500,
+          "wrong_tracking": 500,
+          "unknown_payment_identity": 500
+        },
+        "timing": [
+          {
+            "elapsed_ns": 10579600,
+            "throughput_orders_s": 945215.3,
+            "median_us": 0.8,
+            "p95_us": 1.4
+          },
+          {
+            "elapsed_ns": 10657700,
+            "throughput_orders_s": 938288.7,
+            "median_us": 0.8,
+            "p95_us": 1.4
+          },
+          {
+            "elapsed_ns": 10752600,
+            "throughput_orders_s": 930007.6,
+            "median_us": 0.8,
+            "p95_us": 1.4
+          }
+        ]
+      },
+      "resolve": {
+        "categories": {
+          "duplicate_charge": {
+            "tp": 500,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "missing_capture": {
+            "tp": 1000,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "missing_fulfillment": {
+            "tp": 500,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "shipping_conflict": {
+            "tp": 500,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "unmatched_shipment": {
+            "tp": 500,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "unreconciled_payments": {
+            "tp": 1000,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "unverified_balance": {
+            "tp": 500,
+            "fp": 500,
+            "fn": 0,
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.666667
+          },
+          "unverified_overpayment": {
+            "tp": 1000,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "micro": {
+          "tp": 5500,
+          "fp": 500,
+          "fn": 0,
+          "precision": 0.916667,
+          "recall": 1.0,
+          "f1": 0.956522
+        },
+        "healthy": 4500,
+        "false_alarms": 500,
+        "healthy_fpr": 0.111111,
+        "proposals": 500,
+        "eligible": 500,
+        "incorrect_refunds": 0,
+        "mistakes_by_story": {
+          "approved_return": 500
+        },
+        "timing": [
+          {
+            "elapsed_ns": 273609400,
+            "throughput_orders_s": 36548.5,
+            "median_us": 24.3,
+            "p95_us": 44.5
+          },
+          {
+            "elapsed_ns": 262944200,
+            "throughput_orders_s": 38030.9,
+            "median_us": 23.9,
+            "p95_us": 42.1
+          },
+          {
+            "elapsed_ns": 273858900,
+            "throughput_orders_s": 36515.2,
+            "median_us": 24.2,
+            "p95_us": 44.5
+          }
+        ]
+      }
+    }
+  ]
+}

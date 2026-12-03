@@ -21,6 +21,8 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: docker compose up --build --wait
       - run: docker compose run --build --rm -T test
+      - name: Check synthetic benchmark generation and scoring
+        run: docker compose run --rm -T -v "$PWD/benchmarks:/app/benchmarks:ro" test python -m unittest discover -s benchmarks
       - run: npm ci
         working-directory: frontend
       - run: npx playwright install --with-deps chromium

@@ -35,7 +35,9 @@ export type Review = {
 export type Audit = Review & {
   at: string;
   finding: Finding & { proposal: Proposal };
-  outcome: "executed" | "recorded" | "rejected" | "pending" | "provider_failed" | "stripe_refunded" | "stale";
+  outcome: "executed" | "recorded" | "rejected" | "pending" | "provider_failed" | "stripe_refunded" | "stale" | "operator_investigation";
+  investigation_reason?: string;
+  reconciliation_checks?: { at: string; actor: string; reason: string; outcome: Audit["outcome"] | "provider_unavailable" }[];
   receipt: string | null;
   evidence_snapshot: Record<string, Record<string, unknown>>;
 };
